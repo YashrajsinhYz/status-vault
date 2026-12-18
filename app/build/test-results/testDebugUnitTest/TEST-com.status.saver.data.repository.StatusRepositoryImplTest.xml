@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.status.saver.data.repository.StatusRepositoryImplTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T10:17:46" hostname="YZ11" time="6.305">
+  <properties/>
+  <testcase name="saveStatus_copiesAndInserts_whenNotDuplicate" classname="com.status.saver.data.repository.StatusRepositoryImplTest" time="6.144"/>
+  <testcase name="saveStatus_returnsDuplicateWithoutCopying_whenExistingFileStillExists" classname="com.status.saver.data.repository.StatusRepositoryImplTest" time="0.042"/>
+  <testcase name="bulkSaveStatuses_tracksSavedSkippedAndFailedCounts" classname="com.status.saver.data.repository.StatusRepositoryImplTest" time="0.118"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

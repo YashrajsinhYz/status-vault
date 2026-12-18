@@ -1,0 +1,38 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.status.saver.app-mergeDebugResources-75:/values-night-v8/values-night-v8.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\yashr\\.gradle\\caches\\8.10.2\\transforms\\6e0177711f0fb80ae333e0a80a3bdafc\\transformed\\core-splashscreen-1.0.1\\res\\values-night-v8\\values-night-v8.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "85",
+                        "endOffsets": "136"
+                    }
+                },
+                {
+                    "source": "D:\\status_saver\\app\\src\\main\\res\\values-night\\themes.xml",
+                    "from": {
+                        "startLines": "2,4",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,139",
+                        "endLines": "2,8",
+                        "endColumns": "82,12",
+                        "endOffsets": "133,472"
+                    },
+                    "to": {
+                        "startLines": "3,4",
+                        "startColumns": "4,4",
+                        "startOffsets": "141,223",
+                        "endLines": "3,8",
+                        "endColumns": "81,12",
+                        "endOffsets": "218,556"
+                    }
+                }
+            ]
+        }
+    ]
+}

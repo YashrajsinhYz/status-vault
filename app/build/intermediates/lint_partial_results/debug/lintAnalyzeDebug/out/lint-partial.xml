@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 8.7.3" type="partial_results">
+    <map id="UnsafeIntentLaunch">
+            <map id="unprotected">
+                <entry
+                    name="com.status.saver.app.MainActivity"
+                    boolean="true"/>
+            </map>
+    </map>
+    <map id="UnusedResources">
+        <location id="R.color.brand_primary"
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/values/colors.xml"
+            line="3"
+            column="12"
+            startOffset="62"
+            endLine="3"
+            endColumn="32"
+            endOffset="82"/>
+        <location id="R.color.ic_launcher_background"
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/values/colors.xml"
+            line="6"
+            column="12"
+            startOffset="223"
+            endLine="6"
+            endColumn="41"
+            endOffset="252"/>
+        <location id="R.string.app_tagline"
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/values/strings.xml"
+            line="4"
+            column="13"
+            startOffset="112"
+            endLine="4"
+            endColumn="31"
+            endOffset="130"/>
+        <entry
+            name="model"
+            string="color[brand_primary(D),brand_background_light(U),brand_background_dark(U),ic_launcher_background(D)],drawable[ic_launcher_background(U),ic_launcher_foreground(U)],mipmap[ic_launcher(U),ic_launcher_round(U)],string[app_name(U),app_tagline(D)],style[Theme_StatusVault_Splash(U),Theme_StatusVault(U),Theme_SplashScreen(R)],xml[file_paths(U)];6^4^5,7^4^5,a^c^1^5^b^2;;;"/>
+    </map>
+
+</incidents>

@@ -1,0 +1,17 @@
+<lint-module
+    format="1"
+    dir="D:\status_saver\app"
+    name=":app"
+    type="APP"
+    maven="StatusVault:app:unspecified"
+    agpVersion="8.7.3"
+    buildFolder="build"
+    bootClassPath="C:\Users\yashr\AppData\Local\Android\Sdk\platforms\android-35\android.jar;C:\Users\yashr\AppData\Local\Android\Sdk\build-tools\34.0.0\core-lambda-stubs.jar"
+    javaSourceLevel="17"
+    compileTarget="android-35">
+  <lintOptions
+      absolutePaths="true"
+      checkReleaseBuilds="true"
+      explainIssues="true"/>
+  <variant name="debug"/>
+</lint-module>
