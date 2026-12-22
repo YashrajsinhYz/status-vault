@@ -21,12 +21,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.status.saver.R
 import com.status.saver.feature.collections.CollectionsScreen
 import com.status.saver.feature.onboarding.OnboardingScreen
 import com.status.saver.feature.recent.RecentScreen
@@ -35,12 +37,12 @@ import com.status.saver.feature.settings.SettingsScreen
 import com.status.saver.feature.viewer.MediaViewerScreen
 import com.status.saver.feature.viewer.ViewerMediaItem
 
-sealed class AppDestination(val route: String, val label: String? = null, val icon: ImageVector? = null) {
+sealed class AppDestination(val route: String, val labelRes: Int? = null, val icon: ImageVector? = null) {
     data object Onboarding : AppDestination("onboarding")
-    data object Recent : AppDestination("recent", "Recent", Icons.Rounded.History)
-    data object Saved : AppDestination("saved", "Saved", Icons.Rounded.Bookmark)
-    data object Collections : AppDestination("collections", "Collections", Icons.Rounded.CollectionsBookmark)
-    data object Settings : AppDestination("settings", "Settings", Icons.Rounded.Settings)
+    data object Recent : AppDestination("recent", R.string.nav_recent, Icons.Rounded.History)
+    data object Saved : AppDestination("saved", R.string.nav_saved, Icons.Rounded.Bookmark)
+    data object Collections : AppDestination("collections", R.string.nav_collections, Icons.Rounded.CollectionsBookmark)
+    data object Settings : AppDestination("settings", R.string.nav_settings, Icons.Rounded.Settings)
     data object Viewer : AppDestination("viewer")
 }
 
@@ -76,6 +78,7 @@ fun StatusVaultNavHost(
                 ) {
                     bottomNavDestinations.forEach { destination ->
                         val selected = currentRoute == destination.route
+                        val label = destination.labelRes?.let { stringResource(it) }.orEmpty()
                         NavigationBarItem(
                             selected = selected,
                             onClick = {
@@ -90,10 +93,10 @@ fun StatusVaultNavHost(
                             icon = {
                                 Icon(
                                     imageVector = destination.icon!!,
-                                    contentDescription = destination.label
+                                    contentDescription = label
                                 )
                             },
-                            label = { Text(destination.label.orEmpty()) },
+                            label = { Text(label) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.primary,
                                 selectedTextColor = MaterialTheme.colorScheme.primary,

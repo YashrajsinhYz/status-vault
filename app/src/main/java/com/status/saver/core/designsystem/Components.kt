@@ -33,8 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.status.saver.R
 import com.status.saver.domain.model.MediaFilter
 
 @Composable
@@ -51,7 +53,12 @@ fun MediaFilterChipRow(
         MediaFilter.entries.forEach { filter ->
             val selected = filter == selectedFilter
             val count = counts[filter]
-            val labelText = if (count != null) "${filter.label} ($count)" else filter.label
+            val localizedName = when (filter) {
+                MediaFilter.ALL -> stringResource(R.string.filter_all)
+                MediaFilter.PHOTOS -> stringResource(R.string.filter_photos)
+                MediaFilter.VIDEOS -> stringResource(R.string.filter_videos)
+            }
+            val labelText = if (count != null) "$localizedName ($count)" else localizedName
             FilterChip(
                 selected = selected,
                 onClick = { onSelectFilter(filter) },

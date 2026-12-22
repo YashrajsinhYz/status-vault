@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,12 +45,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import coil.compose.AsyncImage
+import com.status.saver.R
 import com.status.saver.core.designsystem.AppColors
 import com.status.saver.core.designsystem.AppShapes
 import com.status.saver.core.designsystem.AppSpacing
@@ -100,6 +103,7 @@ fun CollectionsScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -107,9 +111,9 @@ fun CollectionsScreen(
                 ),
                 title = {
                     Column {
-                        Text("Collections", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.collections_title), style = MaterialTheme.typography.titleLarge)
                         Text(
-                            text = "Organize your saved media offline",
+                            text = stringResource(R.string.collections_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = StatusVaultThemeDefaults.extendedColors.secondaryText
                         )
@@ -135,9 +139,9 @@ fun CollectionsScreen(
             if (collections.isEmpty()) {
                 StatePlaceholderCard(
                     icon = Icons.Rounded.CollectionsBookmark,
-                    title = "No collections yet",
-                    description = "Group your saved photos and videos into offline collections. Deleting a collection never deletes your saved files.",
-                    primaryActionLabel = "Create Collection",
+                    title = stringResource(R.string.collections_empty_title),
+                    description = stringResource(R.string.collections_empty_desc),
+                    primaryActionLabel = stringResource(R.string.collections_create),
                     onPrimaryAction = { showCreateDialog = true }
                 )
             } else {
@@ -162,9 +166,9 @@ fun CollectionsScreen(
 
     if (showCreateDialog) {
         CollectionNameDialog(
-            title = "New collection",
+            title = stringResource(R.string.collections_new_title),
             initialValue = "",
-            confirmLabel = "Create",
+            confirmLabel = stringResource(R.string.action_create),
             onDismiss = { showCreateDialog = false },
             onConfirm = { name ->
                 viewModel.createCollection(name)
@@ -175,9 +179,9 @@ fun CollectionsScreen(
 
     renameTarget?.let { target ->
         CollectionNameDialog(
-            title = "Rename collection",
+            title = stringResource(R.string.collections_rename_title),
             initialValue = target.name,
-            confirmLabel = "Save",
+            confirmLabel = stringResource(R.string.action_save),
             onDismiss = { renameTarget = null },
             onConfirm = { name ->
                 viewModel.renameCollection(target.id, name)
@@ -189,8 +193,8 @@ fun CollectionsScreen(
     deleteTarget?.let { target ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text("Delete \"${target.name}\"?") },
-            text = { Text("This removes the collection only. Your saved photos and videos stay safe in your gallery.") },
+            title = { Text(stringResource(R.string.collections_delete_title, target.name)) },
+            text = { Text(stringResource(R.string.collections_delete_desc)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -198,12 +202,12 @@ fun CollectionsScreen(
                         deleteTarget = null
                     }
                 ) {
-                    Text("Delete", color = AppColors.Error)
+                    Text(stringResource(R.string.action_delete), color = AppColors.Error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deleteTarget = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )

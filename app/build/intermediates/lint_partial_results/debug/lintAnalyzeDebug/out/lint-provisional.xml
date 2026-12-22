@@ -23,4 +23,28 @@
         </map>
     </incident>
 
+    <incident
+        id="UnusedAttribute"
+        severity="warning"
+        message="">
+        <fix-data minSdk="ffffffffffc00000" requiresApi="ffffffff00000000"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*manifest*0}"
+            line="28"
+            column="9"
+            startOffset="1003"
+            endLine="28"
+            endColumn="51"
+            endOffset="1045"/>
+        <map>
+            <entry
+                name="message"
+                string="Attribute `localeConfig` is only used in API level 33 and higher (current min is %1$s)"/>
+            <api-levels id="minSdk"
+                value="ffffffffffc00000"/>
+            <api-levels id="requiresApi"
+                value="ffffffff00000000"/>
+        </map>
+    </incident>
+
 </incidents>

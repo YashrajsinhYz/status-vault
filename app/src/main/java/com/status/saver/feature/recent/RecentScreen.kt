@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,10 +23,10 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.FolderOff
 import androidx.compose.material.icons.rounded.PhotoLibrary
@@ -61,11 +62,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.status.saver.R
 import com.status.saver.core.common.FormatUtils
 import com.status.saver.core.designsystem.AppColors
 import com.status.saver.core.designsystem.AppShapes
@@ -87,14 +90,23 @@ fun RecentScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val haptics = LocalHapticFeedback.current
 
+    val downloadedText = stringResource(R.string.msg_downloaded_to_gallery)
+    val alreadyDownloadedText = stringResource(R.string.msg_already_downloaded)
+
     LaunchedEffect(uiState.snackbarMessage) {
         val message = uiState.snackbarMessage ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(message)
+        val resolvedText = when (message) {
+            RecentSnackbarMessage.Downloaded -> downloadedText
+            RecentSnackbarMessage.AlreadyDownloaded -> alreadyDownloadedText
+            is RecentSnackbarMessage.Text -> message.value
+        }
+        snackbarHostState.showSnackbar(resolvedText)
         viewModel.consumeSnackbar()
     }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             if (uiState.isSelectionMode) {
@@ -109,7 +121,7 @@ fun RecentScreen(
                     },
                     title = {
                         Text(
-                            text = "${uiState.selectedUris.size} selected",
+                            text = stringResource(R.string.selected_count, uiState.selectedUris.size),
                             style = MaterialTheme.typography.titleMedium
                         )
                     },
@@ -138,7 +150,7 @@ fun RecentScreen(
                             },
                             enabled = uiState.selectedUris.isNotEmpty()
                         ) {
-                            Icon(Icons.Rounded.BookmarkAdd, contentDescription = "Save selected")
+                            Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.action_download))
                         }
                     }
                 )
@@ -150,12 +162,12 @@ fun RecentScreen(
                     title = {
                         Column {
                             Text(
-                                text = "StatusVault",
+                                text = stringResource(R.string.app_name),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onBackground
                             )
                             Text(
-                                text = "Recent statuses",
+                                text = stringResource(R.string.recent_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = StatusVaultThemeDefaults.extendedColors.secondaryText
                             )
@@ -191,7 +203,12 @@ fun RecentScreen(
                 ) {
                     Column(modifier = Modifier.padding(AppSpacing.md)) {
                         Text(
-                            text = "Saving ${progress.completed}/${progress.total}: ${progress.currentFileName}",
+                            text = stringResource(
+                                R.string.recent_downloading_progress,
+                                progress.completed,
+                                progress.total,
+                                progress.currentFileName
+                            ),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -230,20 +247,20 @@ fun RecentScreen(
                     uiState.error != null -> {
                         StatePlaceholderCard(
                             icon = Icons.Rounded.FolderOff,
-                            title = "Folder access needed",
+                            title = stringResource(R.string.recent_folder_needed_title),
                             description = uiState.error!!.userMessage,
-                            primaryActionLabel = "Reconnect Folder",
+                            primaryActionLabel = stringResource(R.string.recent_reconnect_folder),
                             onPrimaryAction = onOpenOnboarding,
-                            secondaryActionLabel = "Try Refreshing",
+                            secondaryActionLabel = stringResource(R.string.recent_try_refreshing),
                             onSecondaryAction = { viewModel.refresh() }
                         )
                     }
                     uiState.visibleItems.isEmpty() -> {
                         StatePlaceholderCard(
                             icon = Icons.Rounded.PhotoLibrary,
-                            title = "No statuses found",
-                            description = "Open WhatsApp, view the statuses you want to keep, and pull down to refresh.",
-                            primaryActionLabel = "Refresh",
+                            title = stringResource(R.string.recent_empty_title),
+                            description = stringResource(R.string.recent_empty_desc),
+                            primaryActionLabel = stringResource(R.string.action_refresh),
                             onPrimaryAction = { viewModel.refresh() }
                         )
                     }
@@ -291,14 +308,14 @@ fun RecentScreen(
     uiState.bulkSummary?.let { summary ->
         AlertDialog(
             onDismissRequest = { viewModel.dismissBulkSummary() },
-            title = { Text("Bulk save complete") },
+            title = { Text(stringResource(R.string.recent_bulk_complete_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                    Text("Saved: ${summary.savedCount}")
-                    Text("Skipped (already saved): ${summary.skippedDuplicateCount}")
+                    Text(stringResource(R.string.recent_bulk_downloaded, summary.savedCount))
+                    Text(stringResource(R.string.recent_bulk_skipped, summary.skippedDuplicateCount))
                     if (summary.failedCount > 0) {
                         Text(
-                            text = "Failed: ${summary.failedCount}",
+                            text = stringResource(R.string.recent_bulk_failed, summary.failedCount),
                             color = AppColors.Error
                         )
                     }
@@ -306,13 +323,13 @@ fun RecentScreen(
             },
             confirmButton = {
                 TextButton(onClick = { viewModel.dismissBulkSummary() }) {
-                    Text("Done")
+                    Text(stringResource(R.string.action_done))
                 }
             },
             dismissButton = if (summary.failedCount > 0) {
                 {
                     TextButton(onClick = { viewModel.retryFailed(summary) }) {
-                        Text("Retry Failed")
+                        Text(stringResource(R.string.action_retry_failed))
                     }
                 }
             } else null
@@ -457,8 +474,8 @@ private fun StatusGridCard(
                                 )
                             } else {
                                 Icon(
-                                    imageVector = if (item.isSaved) Icons.Rounded.DownloadDone else Icons.Rounded.BookmarkAdd,
-                                    contentDescription = if (item.isSaved) "Saved" else "Save status",
+                                    imageVector = if (item.isSaved) Icons.Rounded.DownloadDone else Icons.Rounded.Download,
+                                    contentDescription = if (item.isSaved) stringResource(R.string.action_downloaded) else stringResource(R.string.action_download),
                                     tint = Color.White,
                                     modifier = Modifier.size(18.dp)
                                 )

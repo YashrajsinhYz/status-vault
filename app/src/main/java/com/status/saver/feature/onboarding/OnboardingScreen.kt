@@ -42,10 +42,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.status.saver.R
 import com.status.saver.core.designsystem.AppColors
 import com.status.saver.core.designsystem.AppShapes
 import com.status.saver.core.designsystem.AppSpacing
@@ -105,12 +107,12 @@ fun OnboardingScreen(
                 Spacer(modifier = Modifier.width(AppSpacing.md))
                 Column {
                     Text(
-                        text = "StatusVault",
+                        text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "Save what matters. Share without interruptions.",
+                        text = stringResource(R.string.app_tagline),
                         style = MaterialTheme.typography.bodySmall,
                         color = StatusVaultThemeDefaults.extendedColors.secondaryText
                     )
@@ -119,7 +121,7 @@ fun OnboardingScreen(
 
             // Intro card
             Text(
-                text = "Save and manage the statuses available on your device. Your media stays on your device.",
+                text = stringResource(R.string.onboarding_intro),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -157,7 +159,7 @@ fun OnboardingScreen(
             // Source selector
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                 Text(
-                    text = "Select source app",
+                    text = stringResource(R.string.onboarding_select_source),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -191,7 +193,7 @@ fun OnboardingScreen(
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
                 ) {
                     Text(
-                        text = "How folder access works",
+                        text = stringResource(R.string.onboarding_how_it_works),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -224,7 +226,7 @@ fun OnboardingScreen(
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = "Could not verify folder",
+                                text = stringResource(R.string.onboarding_error_title),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = AppColors.Error
                             )
@@ -257,7 +259,7 @@ fun OnboardingScreen(
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(AppSpacing.sm))
-                    Text("Validating folder...")
+                    Text(stringResource(R.string.onboarding_validating))
                 } else {
                     Icon(
                         imageVector = Icons.Rounded.FolderOpen,
@@ -266,14 +268,18 @@ fun OnboardingScreen(
                     )
                     Spacer(modifier = Modifier.width(AppSpacing.sm))
                     Text(
-                        text = if (uiState.errorMessage != null) "Choose Folder Again" else "Grant Access",
+                        text = if (uiState.errorMessage != null) {
+                            stringResource(R.string.onboarding_choose_again)
+                        } else {
+                            stringResource(R.string.onboarding_grant_access)
+                        },
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
             }
 
             Text(
-                text = "StatusVault uses Android's Storage Access Framework with read-only permission. No broad storage access is requested.",
+                text = stringResource(R.string.onboarding_footer),
                 style = MaterialTheme.typography.bodySmall,
                 color = StatusVaultThemeDefaults.extendedColors.secondaryText
             )

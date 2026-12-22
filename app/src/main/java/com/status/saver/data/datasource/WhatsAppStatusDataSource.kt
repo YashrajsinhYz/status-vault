@@ -17,6 +17,7 @@ import com.status.saver.domain.model.WhatsAppSource
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.security.MessageDigest
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -210,7 +211,8 @@ class WhatsAppStatusDataSource @Inject constructor(
                     )
                 }.sortedByDescending { it.lastModified }
 
-                AppResult.Success(items)
+                val uniqueItems = deduplicateStatuses(items)
+                AppResult.Success(uniqueItems)
             } catch (e: SecurityException) {
                 Log.w(TAG, "Permission revoked during status scan", e)
                 AppResult.Error(AppError.PermissionRevoked)
@@ -292,6 +294,57 @@ class WhatsAppStatusDataSource @Inject constructor(
                 else -> "video/*"
             }
             else -> null
+        }
+    }
+
+    private fun deduplicateStatuses(items: List<StatusItem>): List<StatusItem> {
+        if (items.size <= 1) return items
+
+        val sizeCounts = items.groupingBy { it.mediaType to it.sizeBytes }.eachCount()
+        val seenUris = HashSet<String>(items.size)
+        val seenFingerprints = HashSet<String>()
+        val unique = ArrayList<StatusItem>(items.size)
+
+        for (item in items) {
+            if (!seenUris.add(item.sourceUri)) continue
+
+            val count = sizeCounts[item.mediaType to item.sizeBytes] ?: 1
+            if (count <= 1 || item.sizeBytes <= 0L) {
+                unique.add(item)
+                continue
+            }
+
+            val fingerprint = computeFastFingerprint(item)
+            if (seenFingerprints.add(fingerprint)) {
+                unique.add(item)
+            }
+        }
+        return unique
+    }
+
+    /**
+     * Computes a bounded-IO SHA-256 fingerprint (first 128 KB + size) only when
+     * multiple files share the exact same mediaType and byte size.
+     */
+    private fun computeFastFingerprint(item: StatusItem): String {
+        val uri = runCatching { Uri.parse(item.sourceUri) }.getOrNull()
+            ?: return "${item.mediaType}:${item.sizeBytes}:${item.fileName}"
+        return try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            val buffer = ByteArray(16 * 1024)
+            var remaining = 128 * 1024
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                while (remaining > 0) {
+                    val read = input.read(buffer, 0, minOf(buffer.size, remaining))
+                    if (read <= 0) break
+                    digest.update(buffer, 0, read)
+                    remaining -= read
+                }
+            }
+            val hex = digest.digest().joinToString("") { "%02x".format(it) }
+            "${item.mediaType}:${item.sizeBytes}:$hex"
+        } catch (_: Exception) {
+            "${item.mediaType}:${item.sizeBytes}:${item.fileName}"
         }
     }
 

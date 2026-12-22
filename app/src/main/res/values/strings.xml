@@ -2,4 +2,105 @@
 <resources>
     <string name="app_name">StatusVault</string>
     <string name="app_tagline">Save what matters. Share without interruptions.</string>
+
+    <!-- Navigation -->
+    <string name="nav_recent">Recent</string>
+    <string name="nav_saved">Saved</string>
+    <string name="nav_collections">Collections</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common Actions & Filters -->
+    <string name="filter_all">All</string>
+    <string name="filter_photos">Photos</string>
+    <string name="filter_videos">Videos</string>
+    <string name="action_download">Download</string>
+    <string name="action_downloaded">Downloaded</string>
+    <string name="action_share">Share</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_ok">OK</string>
+    <string name="action_done">Done</string>
+    <string name="action_save">Save</string>
+    <string name="action_create">Create</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_retry_failed">Retry Failed</string>
+    <string name="selected_count">%1$d selected</string>
+
+    <!-- Recent Screen -->
+    <string name="recent_subtitle">Recent statuses</string>
+    <string name="recent_downloading_progress">Downloading %1$d/%2$d: %3$s</string>
+    <string name="recent_folder_needed_title">Folder access needed</string>
+    <string name="recent_reconnect_folder">Reconnect Folder</string>
+    <string name="recent_try_refreshing">Try Refreshing</string>
+    <string name="recent_empty_title">No statuses found</string>
+    <string name="recent_empty_desc">Open WhatsApp, view the statuses you want to keep, and pull down to refresh.</string>
+    <string name="recent_bulk_complete_title">Bulk download complete</string>
+    <string name="recent_bulk_downloaded">Downloaded: %1$d</string>
+    <string name="recent_bulk_skipped">Skipped (already downloaded): %1$d</string>
+    <string name="recent_bulk_failed">Failed: %1$d</string>
+    <string name="msg_already_downloaded">Already downloaded</string>
+    <string name="msg_downloaded_to_gallery">Downloaded to gallery</string>
+
+    <!-- Saved Screen -->
+    <string name="saved_title">Saved</string>
+    <string name="saved_count_subtitle">%1$d item(s) in vault</string>
+    <string name="saved_empty_favorites_title">No favorites yet</string>
+    <string name="saved_empty_favorites_desc">Tap the heart icon on any downloaded item to keep it handy here.</string>
+    <string name="saved_empty_title">Nothing downloaded yet</string>
+    <string name="saved_empty_desc">Downloaded statuses from your Recent tab will appear here for offline viewing and sharing.</string>
+    <string name="saved_delete_confirm_title">Delete %1$d item(s)?</string>
+    <string name="saved_delete_confirm_desc">This will permanently remove the selected media files from your device gallery.</string>
+
+    <!-- Collections Screen -->
+    <string name="collections_title">Collections</string>
+    <string name="collections_subtitle">Organize your saved media offline</string>
+    <string name="collections_empty_title">No collections yet</string>
+    <string name="collections_empty_desc">Group your saved photos and videos into offline collections. Deleting a collection never deletes your saved files.</string>
+    <string name="collections_create">Create Collection</string>
+    <string name="collections_new_title">New collection</string>
+    <string name="collections_rename_title">Rename collection</string>
+    <string name="collections_name_hint">Collection name</string>
+    <string name="collections_item_count">%1$d item(s)</string>
+    <string name="collections_delete_title">Delete \"%1$s\"?</string>
+    <string name="collections_delete_desc">This removes the collection only. Your saved photos and videos stay safe in your gallery.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_choose_theme">Choose theme</string>
+    <string name="settings_section_storage">Storage</string>
+    <string name="settings_whatsapp_folder">WhatsApp folder</string>
+    <string name="settings_folder_connected">Connected: %1$s</string>
+    <string name="settings_folder_needed">Access needed — tap to select folder</string>
+    <string name="settings_saved_usage">Saved media usage</string>
+    <string name="settings_clear_cache">Clear thumbnail cache</string>
+    <string name="settings_clear_cache_sub">Free temporary preview storage</string>
+    <string name="settings_section_preferences">Preferences</string>
+    <string name="settings_sort_order">Default sort order</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_choose_language">Choose language</string>
+    <string name="settings_section_privacy_about">Privacy &amp; About</string>
+    <string name="settings_share_app">Share this app</string>
+    <string name="settings_share_app_sub">Send StatusVault APK directly to another device</string>
+    <string name="settings_share_app_preparing">Preparing APK file…</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_privacy_policy_sub">Local-first. No accounts, ads, or media uploads.</string>
+    <string name="settings_version">StatusVault version</string>
+    <string name="settings_privacy_dialog_title">Privacy &amp; local data</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_intro">Save and manage the statuses available on your device. Your media stays on your device.</string>
+    <string name="onboarding_select_source">Select source app</string>
+    <string name="onboarding_how_it_works">How folder access works</string>
+    <string name="onboarding_grant_access">Grant Access</string>
+    <string name="onboarding_choose_again">Choose Folder Again</string>
+    <string name="onboarding_validating">Validating folder…</string>
+    <string name="onboarding_error_title">Could not verify folder</string>
+    <string name="onboarding_footer">StatusVault uses Android\'s Storage Access Framework with read-only permission. No broad storage access is requested.</string>
+
+    <!-- Viewer -->
+    <string name="viewer_video_error">Unable to play this video</string>
 </resources>

@@ -23,6 +23,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+sealed interface RecentSnackbarMessage {
+    data object Downloaded : RecentSnackbarMessage
+    data object AlreadyDownloaded : RecentSnackbarMessage
+    data class Text(val value: String) : RecentSnackbarMessage
+}
+
 data class RecentUiState(
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
@@ -34,7 +40,7 @@ data class RecentUiState(
     val bulkProgress: BulkSaveProgress? = null,
     val bulkSummary: BulkSaveSummary? = null,
     val error: AppError? = null,
-    val snackbarMessage: String? = null
+    val snackbarMessage: RecentSnackbarMessage? = null
 ) {
     val visibleItems: List<StatusItem>
         get() = when (selectedFilter) {
@@ -168,9 +174,9 @@ class RecentViewModel @Inject constructor(
             when (val result = saveStatusUseCase(item)) {
                 is AppResult.Success -> {
                     val message = if (result.data.wasDuplicate) {
-                        "Already saved"
+                        RecentSnackbarMessage.AlreadyDownloaded
                     } else {
-                        "Saved to gallery"
+                        RecentSnackbarMessage.Downloaded
                     }
                     _uiState.update { state ->
                         state.copy(
@@ -183,7 +189,7 @@ class RecentViewModel @Inject constructor(
                     _uiState.update { state ->
                         state.copy(
                             savingUris = state.savingUris - item.sourceUri,
-                            snackbarMessage = result.error.userMessage
+                            snackbarMessage = RecentSnackbarMessage.Text(result.error.userMessage)
                         )
                     }
                 }
@@ -230,7 +236,7 @@ class RecentViewModel @Inject constructor(
             .map { (it.savedUri ?: it.sourceUri) to it.mimeType }
         val result = shareManager.shareMultipleMedia(items)
         if (result is AppResult.Error) {
-            _uiState.update { it.copy(snackbarMessage = result.error.userMessage) }
+            _uiState.update { it.copy(snackbarMessage = RecentSnackbarMessage.Text(result.error.userMessage)) }
         }
     }
 

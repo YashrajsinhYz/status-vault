@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.status.saver.app-mergeDebugResources-75:/values-v30/values-v30.xml",
+            "outputFile": "com.status.saver.app-mergeDebugResources-77:/values-v30/values-v30.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\yashr\\.gradle\\caches\\8.10.2\\transforms\\9b0c169efc63c8599e77fae3014a7bb7\\transformed\\material3-release\\res\\values-v30\\values-v30.xml",
+                    "source": "C:\\Users\\yashr\\.gradle\\caches\\8.10.2\\transforms\\a87701b1aed8a808efaea4f707a68f03\\transformed\\material3-release\\res\\values-v30\\values-v30.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",

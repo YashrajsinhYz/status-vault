@@ -23,6 +23,17 @@ enum class ThemeMode(val label: String) {
     DARK("Dark")
 }
 
+enum class AppLanguage(val languageTag: String, val nativeLabel: String) {
+    SYSTEM("system", "System default"),
+    ENGLISH("en", "English"),
+    GUJARATI("gu", "ગુજરાતી (Gujarati)");
+
+    companion object {
+        fun fromTag(tag: String?): AppLanguage =
+            entries.firstOrNull { it.languageTag == tag } ?: SYSTEM
+    }
+}
+
 enum class WhatsAppSource(val label: String, val packageName: String, val relativeMediaPath: String) {
     WHATSAPP(
         label = "WhatsApp",

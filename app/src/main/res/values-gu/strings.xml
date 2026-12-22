@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">StatusVault</string>
+    <string name="app_tagline">મહત્વપૂર્ણ સાચવો. કોઈ અવરોધ વિના શેર કરો.</string>
+
+    <!-- Navigation -->
+    <string name="nav_recent">તાજેતરના</string>
+    <string name="nav_saved">સાચવેલા</string>
+    <string name="nav_collections">કલેક્શન્સ</string>
+    <string name="nav_settings">સેટિંગ્સ</string>
+
+    <!-- Common Actions & Filters -->
+    <string name="filter_all">બધા</string>
+    <string name="filter_photos">ફોટા</string>
+    <string name="filter_videos">વીડિયો</string>
+    <string name="action_download">ડાઉનલોડ</string>
+    <string name="action_downloaded">ડાઉનલોડ થયું</string>
+    <string name="action_share">શેર</string>
+    <string name="action_delete">કાઢી નાખો</string>
+    <string name="action_cancel">રદ કરો</string>
+    <string name="action_close">બંધ કરો</string>
+    <string name="action_ok">બરાબર</string>
+    <string name="action_done">પૂર્ણ</string>
+    <string name="action_save">સાચવો</string>
+    <string name="action_create">બનાવો</string>
+    <string name="action_rename">નામ બદલો</string>
+    <string name="action_refresh">રીફ્રેશ</string>
+    <string name="action_retry_failed">ફરી પ્રયાસ કરો</string>
+    <string name="selected_count">%1$d પસંદ કરેલ</string>
+
+    <!-- Recent Screen -->
+    <string name="recent_subtitle">તાજેતરના સ્ટેટસ</string>
+    <string name="recent_downloading_progress">ડાઉનલોડ થઈ રહ્યું છે %1$d/%2$d: %3$s</string>
+    <string name="recent_folder_needed_title">ફોલ્ડર ઍક્સેસ જરૂરી છે</string>
+    <string name="recent_reconnect_folder">ફોલ્ડર ફરી જોડો</string>
+    <string name="recent_try_refreshing">ફરી રીફ્રેશ કરો</string>
+    <string name="recent_empty_title">કોઈ સ્ટેટસ મળ્યું નથી</string>
+    <string name="recent_empty_desc">WhatsApp ખોલો, તમે રાખવા માંગતા હો તે સ્ટેટસ જુઓ અને રીફ્રેશ કરવા નીચે ખેંચો.</string>
+    <string name="recent_bulk_complete_title">બલ્ક ડાઉનલોડ પૂર્ણ</string>
+    <string name="recent_bulk_downloaded">ડાઉનલોડ થયેલ: %1$d</string>
+    <string name="recent_bulk_skipped">છોડેલ (પહેલેથી ડાઉનલોડ છે): %1$d</string>
+    <string name="recent_bulk_failed">નિષ્ફળ: %1$d</string>
+    <string name="msg_already_downloaded">પહેલેથી ડાઉનલોડ થયેલ છે</string>
+    <string name="msg_downloaded_to_gallery">ગેલેરીમાં ડાઉનલોડ થયું</string>
+
+    <!-- Saved Screen -->
+    <string name="saved_title">સાચવેલા</string>
+    <string name="saved_count_subtitle">વોલ્ટમાં %1$d ફાઇલ(ઓ)</string>
+    <string name="saved_empty_favorites_title">હજી કોઈ મનપસંદ નથી</string>
+    <string name="saved_empty_favorites_desc">કોઈપણ ડાઉનલોડ કરેલ ફાઇલને અહીં રાખવા માટે હાર્ટ આઇકોન પર ટૅપ કરો.</string>
+    <string name="saved_empty_title">હજી કંઈ ડાઉનલોડ થયું નથી</string>
+    <string name="saved_empty_desc">તાજેતરના ટેબમાંથી ડાઉનલોડ કરેલ સ્ટેટસ ઑફલાઇન જોવા અને શેર કરવા અહીં દેખાશે.</string>
+    <string name="saved_delete_confirm_title">%1$d ફાઇલ(ઓ) કાઢી નાખવી?</string>
+    <string name="saved_delete_confirm_desc">આ પસંદ કરેલ મીડિયા ફાઇલોને તમારા ડિવાઇસની ગેલેરીમાંથી કાયમ માટે દૂર કરશે.</string>
+
+    <!-- Collections Screen -->
+    <string name="collections_title">કલેક્શન્સ</string>
+    <string name="collections_subtitle">તમારું સાચવેલું મીડિયા ઑફલાઇન ગોઠવો</string>
+    <string name="collections_empty_title">હજી કોઈ કલેક્શન નથી</string>
+    <string name="collections_empty_desc">તમારા સાચવેલા ફોટા અને વીડિયોને ઑફલાઇન કલેક્શનમાં ગોઠવો. કલેક્શન કાઢી નાખવાથી તમારી સાચવેલી ફાઇલો ડિલીટ થતી નથી.</string>
+    <string name="collections_create">કલેક્શન બનાવો</string>
+    <string name="collections_new_title">નવું કલેક્શન</string>
+    <string name="collections_rename_title">કલેક્શનનું નામ બદલો</string>
+    <string name="collections_name_hint">કલેક્શનનું નામ</string>
+    <string name="collections_item_count">%1$d ફાઇલ(ઓ)</string>
+    <string name="collections_delete_title">\"%1$s\" કાઢી નાખવું?</string>
+    <string name="collections_delete_desc">આ ફક્ત કલેક્શન દૂર કરશે. તમારા સાચવેલા ફોટા અને વીડિયો ગેલેરીમાં સુરક્ષિત રહેશે.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">સેટિંગ્સ</string>
+    <string name="settings_section_appearance">દેખાવ</string>
+    <string name="settings_theme">થીમ</string>
+    <string name="settings_choose_theme">થીમ પસંદ કરો</string>
+    <string name="settings_section_storage">સ્ટોરેજ</string>
+    <string name="settings_whatsapp_folder">WhatsApp ફોલ્ડર</string>
+    <string name="settings_folder_connected">જોડાયેલ: %1$s</string>
+    <string name="settings_folder_needed">ઍક્સેસ જરૂરી — ફોલ્ડર પસંદ કરવા ટૅપ કરો</string>
+    <string name="settings_saved_usage">સાચવેલ મીડિયા વપરાશ</string>
+    <string name="settings_clear_cache">થંબનેલ કૅશ સાફ કરો</string>
+    <string name="settings_clear_cache_sub">કામચલાઉ પ્રિવ્યૂ સ્ટોરેજ ખાલી કરો</string>
+    <string name="settings_section_preferences">પસંદગીઓ</string>
+    <string name="settings_sort_order">ડિફૉલ્ટ ક્રમ</string>
+    <string name="settings_language">ભાષા</string>
+    <string name="settings_choose_language">ભાષા પસંદ કરો</string>
+    <string name="settings_section_privacy_about">ગોપનીયતા અને માહિતી</string>
+    <string name="settings_share_app">આ એપ શેર કરો</string>
+    <string name="settings_share_app_sub">StatusVault APK સીધું બીજા ફોનમાં મોકલો</string>
+    <string name="settings_share_app_preparing">APK ફાઇલ તૈયાર થઈ રહી છે…</string>
+    <string name="settings_privacy_policy">ગોપનીયતા નીતિ</string>
+    <string name="settings_privacy_policy_sub">લોકલ-ફર્સ્ટ. કોઈ એકાઉન્ટ, જાહેરાત કે અપલોડ નહીં.</string>
+    <string name="settings_version">StatusVault આવૃત્તિ</string>
+    <string name="settings_privacy_dialog_title">ગોપનીયતા અને લોકલ ડેટા</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_intro">તમારા ડિવાઇસ પર ઉપલબ્ધ સ્ટેટસ સાચવો અને મેનેજ કરો. તમારું મીડિયા તમારા ડિવાઇસમાં જ રહે છે.</string>
+    <string name="onboarding_select_source">સોર્સ એપ પસંદ કરો</string>
+    <string name="onboarding_how_it_works">ફોલ્ડર ઍક્સેસ કેવી રીતે કામ કરે છે</string>
+    <string name="onboarding_grant_access">ઍક્સેસ આપો</string>
+    <string name="onboarding_choose_again">ફરી ફોલ્ડર પસંદ કરો</string>
+    <string name="onboarding_validating">ફોલ્ડર ચકાસાઈ રહ્યું છે…</string>
+    <string name="onboarding_error_title">ફોલ્ડર ચકાસી શકાયું નહીં</string>
+    <string name="onboarding_footer">StatusVault ફક્ત રીડ-ઓન્લી પરવાનગી સાથે Android ના Storage Access Framework નો ઉપયોગ કરે છે.</string>
+
+    <!-- Viewer -->
+    <string name="viewer_video_error">આ વીડિયો ચલાવી શકાતો નથી</string>
+</resources>

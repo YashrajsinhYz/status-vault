@@ -420,28 +420,28 @@ public final class DaggerStatusVaultApp_HiltComponents_SingletonC {
 
     @IdentifierNameString
     private static final class LazyClassKeyProvider {
-      static String com_status_saver_feature_settings_SettingsViewModel = "com.status.saver.feature.settings.SettingsViewModel";
-
-      static String com_status_saver_feature_onboarding_OnboardingViewModel = "com.status.saver.feature.onboarding.OnboardingViewModel";
-
       static String com_status_saver_feature_collections_CollectionsViewModel = "com.status.saver.feature.collections.CollectionsViewModel";
-
-      static String com_status_saver_feature_recent_RecentViewModel = "com.status.saver.feature.recent.RecentViewModel";
-
-      static String com_status_saver_app_MainViewModel = "com.status.saver.app.MainViewModel";
 
       static String com_status_saver_feature_saved_SavedViewModel = "com.status.saver.feature.saved.SavedViewModel";
 
       static String com_status_saver_feature_viewer_MediaViewerViewModel = "com.status.saver.feature.viewer.MediaViewerViewModel";
 
-      @KeepFieldType
-      SettingsViewModel com_status_saver_feature_settings_SettingsViewModel2;
+      static String com_status_saver_feature_recent_RecentViewModel = "com.status.saver.feature.recent.RecentViewModel";
 
-      @KeepFieldType
-      OnboardingViewModel com_status_saver_feature_onboarding_OnboardingViewModel2;
+      static String com_status_saver_app_MainViewModel = "com.status.saver.app.MainViewModel";
+
+      static String com_status_saver_feature_onboarding_OnboardingViewModel = "com.status.saver.feature.onboarding.OnboardingViewModel";
+
+      static String com_status_saver_feature_settings_SettingsViewModel = "com.status.saver.feature.settings.SettingsViewModel";
 
       @KeepFieldType
       CollectionsViewModel com_status_saver_feature_collections_CollectionsViewModel2;
+
+      @KeepFieldType
+      SavedViewModel com_status_saver_feature_saved_SavedViewModel2;
+
+      @KeepFieldType
+      MediaViewerViewModel com_status_saver_feature_viewer_MediaViewerViewModel2;
 
       @KeepFieldType
       RecentViewModel com_status_saver_feature_recent_RecentViewModel2;
@@ -450,10 +450,10 @@ public final class DaggerStatusVaultApp_HiltComponents_SingletonC {
       MainViewModel com_status_saver_app_MainViewModel2;
 
       @KeepFieldType
-      SavedViewModel com_status_saver_feature_saved_SavedViewModel2;
+      OnboardingViewModel com_status_saver_feature_onboarding_OnboardingViewModel2;
 
       @KeepFieldType
-      MediaViewerViewModel com_status_saver_feature_viewer_MediaViewerViewModel2;
+      SettingsViewModel com_status_saver_feature_settings_SettingsViewModel2;
     }
   }
 
@@ -532,40 +532,40 @@ public final class DaggerStatusVaultApp_HiltComponents_SingletonC {
 
     @IdentifierNameString
     private static final class LazyClassKeyProvider {
-      static String com_status_saver_feature_settings_SettingsViewModel = "com.status.saver.feature.settings.SettingsViewModel";
-
-      static String com_status_saver_app_MainViewModel = "com.status.saver.app.MainViewModel";
-
-      static String com_status_saver_feature_onboarding_OnboardingViewModel = "com.status.saver.feature.onboarding.OnboardingViewModel";
-
-      static String com_status_saver_feature_collections_CollectionsViewModel = "com.status.saver.feature.collections.CollectionsViewModel";
-
       static String com_status_saver_feature_viewer_MediaViewerViewModel = "com.status.saver.feature.viewer.MediaViewerViewModel";
-
-      static String com_status_saver_feature_recent_RecentViewModel = "com.status.saver.feature.recent.RecentViewModel";
 
       static String com_status_saver_feature_saved_SavedViewModel = "com.status.saver.feature.saved.SavedViewModel";
 
-      @KeepFieldType
-      SettingsViewModel com_status_saver_feature_settings_SettingsViewModel2;
+      static String com_status_saver_feature_collections_CollectionsViewModel = "com.status.saver.feature.collections.CollectionsViewModel";
 
-      @KeepFieldType
-      MainViewModel com_status_saver_app_MainViewModel2;
+      static String com_status_saver_feature_recent_RecentViewModel = "com.status.saver.feature.recent.RecentViewModel";
 
-      @KeepFieldType
-      OnboardingViewModel com_status_saver_feature_onboarding_OnboardingViewModel2;
+      static String com_status_saver_app_MainViewModel = "com.status.saver.app.MainViewModel";
 
-      @KeepFieldType
-      CollectionsViewModel com_status_saver_feature_collections_CollectionsViewModel2;
+      static String com_status_saver_feature_settings_SettingsViewModel = "com.status.saver.feature.settings.SettingsViewModel";
+
+      static String com_status_saver_feature_onboarding_OnboardingViewModel = "com.status.saver.feature.onboarding.OnboardingViewModel";
 
       @KeepFieldType
       MediaViewerViewModel com_status_saver_feature_viewer_MediaViewerViewModel2;
 
       @KeepFieldType
+      SavedViewModel com_status_saver_feature_saved_SavedViewModel2;
+
+      @KeepFieldType
+      CollectionsViewModel com_status_saver_feature_collections_CollectionsViewModel2;
+
+      @KeepFieldType
       RecentViewModel com_status_saver_feature_recent_RecentViewModel2;
 
       @KeepFieldType
-      SavedViewModel com_status_saver_feature_saved_SavedViewModel2;
+      MainViewModel com_status_saver_app_MainViewModel2;
+
+      @KeepFieldType
+      SettingsViewModel com_status_saver_feature_settings_SettingsViewModel2;
+
+      @KeepFieldType
+      OnboardingViewModel com_status_saver_feature_onboarding_OnboardingViewModel2;
     }
 
     private static final class SwitchingProvider<T> implements Provider<T> {
@@ -608,7 +608,7 @@ public final class DaggerStatusVaultApp_HiltComponents_SingletonC {
           return (T) new SavedViewModel(viewModelCImpl.getSavedMedia(), viewModelCImpl.deleteSavedMedia(), singletonCImpl.savedMediaRepositoryImplProvider.get(), singletonCImpl.preferencesRepositoryImplProvider.get(), singletonCImpl.shareManagerProvider.get());
 
           case 6: // com.status.saver.feature.settings.SettingsViewModel 
-          return (T) new SettingsViewModel(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.preferencesRepositoryImplProvider.get(), singletonCImpl.statusRepositoryImplProvider.get(), singletonCImpl.savedMediaRepositoryImplProvider.get(), singletonCImpl.provideImageLoaderProvider.get());
+          return (T) new SettingsViewModel(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.preferencesRepositoryImplProvider.get(), singletonCImpl.statusRepositoryImplProvider.get(), singletonCImpl.savedMediaRepositoryImplProvider.get(), singletonCImpl.provideImageLoaderProvider.get(), singletonCImpl.shareManagerProvider.get());
 
           default: throw new AssertionError(id);
         }

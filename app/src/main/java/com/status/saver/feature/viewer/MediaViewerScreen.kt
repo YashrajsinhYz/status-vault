@@ -1,17 +1,23 @@
 package com.status.saver.feature.viewer
 
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -21,16 +27,19 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SnackbarHost
@@ -53,12 +62,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -67,9 +81,11 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.status.saver.R
 import com.status.saver.core.common.AppResult
 import com.status.saver.core.common.FormatUtils
 import com.status.saver.core.designsystem.AppColors
+import com.status.saver.core.designsystem.AppShapes
 import com.status.saver.core.designsystem.AppSpacing
 import com.status.saver.domain.model.MediaType
 import com.status.saver.domain.model.StatusItem
@@ -97,7 +113,12 @@ class MediaViewerViewModel @Inject constructor(
     private val shareManager: ShareManager
 ) : ViewModel() {
 
-    fun saveItem(item: ViewerMediaItem, onResult: (String, Boolean) -> Unit) {
+    fun saveItem(
+        item: ViewerMediaItem,
+        alreadyDownloadedText: String,
+        downloadedText: String,
+        onResult: (String, Boolean) -> Unit
+    ) {
         viewModelScope.launch {
             val status = StatusItem(
                 sourceUri = item.uri,
@@ -111,7 +132,7 @@ class MediaViewerViewModel @Inject constructor(
             when (val result = saveStatusUseCase(status)) {
                 is AppResult.Success -> {
                     onResult(
-                        if (result.data.wasDuplicate) "Already saved" else "Saved to gallery",
+                        if (result.data.wasDuplicate) alreadyDownloadedText else downloadedText,
                         true
                     )
                 }
@@ -156,6 +177,8 @@ fun MediaViewerScreen(
 
     val currentItem = safeItems[pagerState.currentPage]
     val isCurrentSaved = currentItem.isSaved || currentItem.uri in savedOverrides
+    val alreadyDownloadedText = stringResource(R.string.msg_already_downloaded)
+    val downloadedToGalleryText = stringResource(R.string.msg_downloaded_to_gallery)
 
     Box(
         modifier = Modifier
@@ -164,6 +187,7 @@ fun MediaViewerScreen(
     ) {
         HorizontalPager(
             state = pagerState,
+            beyondViewportPageCount = 1,
             modifier = Modifier.fillMaxSize()
         ) { page ->
             val item = safeItems[page]
@@ -213,74 +237,88 @@ fun MediaViewerScreen(
             }
         }
 
-        // Bottom action bar
-        Row(
+        // Bottom floating action dock (Download + Share)
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.verticalGradient(listOf(Color.Transparent, Color(0xBB000000)))
+                    Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC000000)))
                 )
                 .safeDrawingPadding()
-                .padding(horizontal = AppSpacing.xl, vertical = AppSpacing.lg)
-                .align(Alignment.BottomCenter),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.md)
+                .align(Alignment.BottomCenter)
         ) {
-            if (allowSaveAction) {
-                Surface(
-                    onClick = {
-                        viewModel.saveItem(currentItem) { message, saved ->
-                            snackbarMessage = message
-                            if (saved) savedOverrides = savedOverrides + currentItem.uri
-                        }
-                    },
-                    shape = CircleShape,
-                    color = if (isCurrentSaved) AppColors.Success else MaterialTheme.colorScheme.primary
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = AppSpacing.xl, vertical = AppSpacing.md),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = if (isCurrentSaved) Icons.Rounded.DownloadDone else Icons.Rounded.BookmarkAdd,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(AppSpacing.sm))
-                        Text(
-                            text = if (isCurrentSaved) "Saved" else "Save",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color.White
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(AppSpacing.lg))
-            }
-
             Surface(
-                onClick = {
-                    viewModel.shareItem(currentItem) { err -> snackbarMessage = err }
-                },
-                shape = CircleShape,
-                color = Color.White.copy(alpha = 0.18f)
+                shape = AppShapes.extraLarge,
+                color = Color(0xCC191B23),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = AppSpacing.xl, vertical = AppSpacing.md),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(AppSpacing.sm),
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Share,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(AppSpacing.sm))
-                    Text(
-                        text = "Share",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color.White
-                    )
+                    if (allowSaveAction) {
+                        Button(
+                            onClick = {
+                                viewModel.saveItem(
+                                    item = currentItem,
+                                    alreadyDownloadedText = alreadyDownloadedText,
+                                    downloadedText = downloadedToGalleryText
+                                ) { message, saved ->
+                                    snackbarMessage = message
+                                    if (saved) savedOverrides = savedOverrides + currentItem.uri
+                                }
+                            },
+                            shape = AppShapes.large,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (isCurrentSaved) AppColors.Success else MaterialTheme.colorScheme.primary,
+                                contentColor = Color.White
+                            ),
+                            contentPadding = PaddingValues(vertical = 12.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = if (isCurrentSaved) Icons.Rounded.DownloadDone else Icons.Rounded.Download,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(AppSpacing.xs))
+                            Text(
+                                text = if (isCurrentSaved) {
+                                    stringResource(R.string.action_downloaded)
+                                } else {
+                                    stringResource(R.string.action_download)
+                                },
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            viewModel.shareItem(currentItem) { err -> snackbarMessage = err }
+                        },
+                        shape = AppShapes.large,
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                        contentPadding = PaddingValues(vertical = 12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Share,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(AppSpacing.xs))
+                        Text(
+                            text = stringResource(R.string.action_share),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
                 }
             }
         }
@@ -289,7 +327,7 @@ fun MediaViewerScreen(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 84.dp)
+                .padding(bottom = 96.dp)
         )
     }
 }
@@ -300,13 +338,13 @@ private fun ZoomableImagePage(
     contentDescription: String
 ) {
     val context = LocalContext.current
-    var scale by remember { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
+    var scale by remember(uriString) { mutableFloatStateOf(1f) }
+    var offset by remember(uriString) { mutableStateOf(Offset.Zero) }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
+            .pointerInput(uriString) {
                 detectTapGestures(
                     onDoubleTap = {
                         if (scale > 1f) {
@@ -318,15 +356,31 @@ private fun ZoomableImagePage(
                     }
                 )
             }
-            .pointerInput(Unit) {
-                detectTransformGestures { _, pan, zoom, _ ->
-                    val newScale = (scale * zoom).coerceIn(1f, 4f)
-                    scale = newScale
-                    offset = if (newScale > 1f) {
-                        Offset(offset.x + pan.x, offset.y + pan.y)
-                    } else {
-                        Offset.Zero
-                    }
+            .pointerInput(uriString) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val event = awaitPointerEvent()
+                        val zoomChange = event.calculateZoom()
+                        val panChange = event.calculatePan()
+                        val isMultiTouch = event.changes.size > 1
+                        val isZoomedIn = scale > 1.01f
+
+                        if (isMultiTouch || zoomChange != 1f || isZoomedIn) {
+                            val newScale = (scale * zoomChange).coerceIn(1f, 4f)
+                            scale = newScale
+                            offset = if (newScale > 1.01f) {
+                                Offset(offset.x + panChange.x, offset.y + panChange.y)
+                            } else {
+                                Offset.Zero
+                            }
+                            event.changes.forEach { change ->
+                                if (change.positionChanged()) {
+                                    change.consume()
+                                }
+                            }
+                        }
+                    } while (event.changes.any { it.pressed })
                 }
             },
         contentAlignment = Alignment.Center
@@ -356,6 +410,7 @@ private fun VideoViewerPage(
     isActivePage: Boolean
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var isBuffering by remember { mutableStateOf(true) }
     var hasError by remember { mutableStateOf(false) }
     var isPlaying by remember { mutableStateOf(true) }
@@ -365,7 +420,7 @@ private fun VideoViewerPage(
     val exoPlayer = remember(uriString) {
         ExoPlayer.Builder(context).build().apply {
             setMediaItem(MediaItem.fromUri(Uri.parse(uriString)))
-            repeatMode = Player.REPEAT_MODE_ONE
+            repeatMode = Player.REPEAT_MODE_OFF
             prepare()
         }
     }
@@ -375,13 +430,20 @@ private fun VideoViewerPage(
         isPlaying = isActivePage
     }
 
-    DisposableEffect(exoPlayer) {
+    DisposableEffect(lifecycleOwner, exoPlayer) {
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 isBuffering = playbackState == Player.STATE_BUFFERING
-                if (playbackState == Player.STATE_READY) {
-                    durationMs = exoPlayer.duration.coerceAtLeast(0L)
-                    hasError = false
+                when (playbackState) {
+                    Player.STATE_READY -> {
+                        durationMs = exoPlayer.duration.coerceAtLeast(0L)
+                        hasError = false
+                    }
+                    Player.STATE_ENDED -> {
+                        exoPlayer.playWhenReady = false
+                        isPlaying = false
+                        positionMs = exoPlayer.duration.coerceAtLeast(0L)
+                    }
                 }
             }
 
@@ -394,8 +456,15 @@ private fun VideoViewerPage(
                 isBuffering = false
             }
         }
+        val lifecycleObserver = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+                exoPlayer.pause()
+            }
+        }
         exoPlayer.addListener(listener)
+        lifecycleOwner.lifecycle.addObserver(lifecycleObserver)
         onDispose {
+            lifecycleOwner.lifecycle.removeObserver(lifecycleObserver)
             exoPlayer.removeListener(listener)
             exoPlayer.release()
         }
@@ -433,20 +502,20 @@ private fun VideoViewerPage(
                     modifier = Modifier.size(40.dp)
                 )
                 Text(
-                    text = "Unable to play this video",
+                    text = stringResource(R.string.viewer_video_error),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White
                 )
             }
         } else {
-            // Controls positioned above the bottom action bar
+            // Controls positioned cleanly above the floating action dock
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .safeDrawingPadding()
                     .padding(horizontal = AppSpacing.lg)
-                    .padding(bottom = 86.dp)
+                    .padding(bottom = 92.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -454,7 +523,14 @@ private fun VideoViewerPage(
                 ) {
                     IconButton(
                         onClick = {
-                            if (exoPlayer.isPlaying) exoPlayer.pause() else exoPlayer.play()
+                            if (exoPlayer.isPlaying) {
+                                exoPlayer.pause()
+                            } else {
+                                if (exoPlayer.playbackState == Player.STATE_ENDED) {
+                                    exoPlayer.seekTo(0L)
+                                }
+                                exoPlayer.play()
+                            }
                         }
                     ) {
                         Icon(

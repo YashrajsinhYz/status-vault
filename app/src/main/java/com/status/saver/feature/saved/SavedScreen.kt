@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,6 +58,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -64,6 +66,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.status.saver.R
 import com.status.saver.core.common.AppResult
 import com.status.saver.core.common.FormatUtils
 import com.status.saver.core.designsystem.AppColors
@@ -244,6 +247,7 @@ fun SavedScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             if (uiState.isSelectionMode) {
@@ -256,7 +260,7 @@ fun SavedScreen(
                             Icon(Icons.Rounded.Close, contentDescription = "Cancel selection")
                         }
                     },
-                    title = { Text("${uiState.selectedIds.size} selected") },
+                    title = { Text(stringResource(R.string.selected_count, uiState.selectedIds.size)) },
                     actions = {
                         IconButton(onClick = { viewModel.shareSelected() }) {
                             Icon(Icons.Rounded.Share, contentDescription = "Share selected")
@@ -277,9 +281,9 @@ fun SavedScreen(
                     ),
                     title = {
                         Column {
-                            Text("Saved", style = MaterialTheme.typography.titleLarge)
+                            Text(stringResource(R.string.saved_title), style = MaterialTheme.typography.titleLarge)
                             Text(
-                                text = "${uiState.allItems.size} item(s) in vault",
+                                text = stringResource(R.string.saved_count_subtitle, uiState.allItems.size),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = StatusVaultThemeDefaults.extendedColors.secondaryText
                             )
@@ -345,11 +349,15 @@ fun SavedScreen(
             if (uiState.visibleItems.isEmpty()) {
                 StatePlaceholderCard(
                     icon = Icons.Rounded.BookmarkBorder,
-                    title = if (uiState.favoritesOnly) "No favorites yet" else "Nothing saved yet",
-                    description = if (uiState.favoritesOnly) {
-                        "Tap the heart icon on any saved item to keep it handy here."
+                    title = if (uiState.favoritesOnly) {
+                        stringResource(R.string.saved_empty_favorites_title)
                     } else {
-                        "Saved statuses from your Recent tab will appear here for offline viewing and sharing."
+                        stringResource(R.string.saved_empty_title)
+                    },
+                    description = if (uiState.favoritesOnly) {
+                        stringResource(R.string.saved_empty_favorites_desc)
+                    } else {
+                        stringResource(R.string.saved_empty_desc)
                     }
                 )
             } else {
@@ -387,16 +395,16 @@ fun SavedScreen(
     if (uiState.showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { viewModel.dismissDeleteDialog() },
-            title = { Text("Delete ${uiState.selectedIds.size} item(s)?") },
-            text = { Text("This will permanently remove the selected media files from your device gallery.") },
+            title = { Text(stringResource(R.string.saved_delete_confirm_title, uiState.selectedIds.size)) },
+            text = { Text(stringResource(R.string.saved_delete_confirm_desc)) },
             confirmButton = {
                 TextButton(onClick = { viewModel.confirmDeleteSelected() }) {
-                    Text("Delete", color = AppColors.Error)
+                    Text(stringResource(R.string.action_delete), color = AppColors.Error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.dismissDeleteDialog() }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )

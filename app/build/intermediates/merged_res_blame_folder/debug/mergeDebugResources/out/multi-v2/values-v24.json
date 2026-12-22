@@ -1,16 +1,33 @@
 {
     "logs": [
         {
-            "outputFile": "com.status.saver.app-mergeDebugResources-75:/values-v24/values-v24.xml",
+            "outputFile": "com.status.saver.app-mergeDebugResources-77:/values-v24/values-v24.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\yashr\\.gradle\\caches\\8.10.2\\transforms\\b4fc19ade26952e65c1d9e4fe0d0715b\\transformed\\media-1.7.0\\res\\values-v24\\values-v24.xml",
+                    "source": "C:\\Users\\yashr\\.gradle\\caches\\8.10.2\\transforms\\eeffbbf8474a9732e7fc8bfd94a6c4c4\\transformed\\media-1.7.0\\res\\values-v24\\values-v24.xml",
                     "from": {
                         "startLines": "2,3,4,5",
                         "startColumns": "4,4,4,4",
                         "startOffsets": "55,121,182,248",
                         "endColumns": "65,60,65,66",
                         "endOffsets": "116,177,243,310"
+                    },
+                    "to": {
+                        "startLines": "4,5,6,7",
+                        "startColumns": "4,4,4,4",
+                        "startOffsets": "347,413,474,540",
+                        "endColumns": "65,60,65,66",
+                        "endOffsets": "408,469,535,602"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\yashr\\.gradle\\caches\\8.10.2\\transforms\\ee98ecedcc053375366793df75334521\\transformed\\appcompat-1.7.0\\res\\values-v24\\values-v24.xml",
+                    "from": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,212",
+                        "endColumns": "156,134",
+                        "endOffsets": "207,342"
                     }
                 }
             ]

@@ -63,12 +63,12 @@
     <incident
         id="GradleDependency"
         severity="warning"
-        message="A newer version of androidx.core:core-ktx than 1.15.0 is available: 1.19.1">
+        message="A newer version of androidx.core:core-ktx than 1.15.0 is available: 1.20.0">
         <fix-replace
-            description="Change to 1.19.1"
+            description="Change to 1.20.0"
             family="Update versions"
             oldString="1.15.0"
-            replacement="1.19.1"
+            replacement="1.20.0"
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
@@ -83,12 +83,12 @@
     <incident
         id="GradleDependency"
         severity="warning"
-        message="A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.8.7 is available: 2.11.1">
+        message="A newer version of androidx.appcompat:appcompat than 1.7.0 is available: 1.8.0">
         <fix-replace
-            description="Change to 2.11.1"
+            description="Change to 1.8.0"
             family="Update versions"
-            oldString="2.8.7"
-            replacement="2.11.1"
+            oldString="1.7.0"
+            replacement="1.8.0"
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
@@ -98,6 +98,26 @@
             endLine="9"
             endColumn="20"
             endOffset="150"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.8.7 is available: 2.11.1">
+        <fix-replace
+            description="Change to 2.11.1"
+            family="Update versions"
+            oldString="2.8.7"
+            replacement="2.11.1"
+            priority="0"/>
+        <location
+            file="../gradle/libs.versions.toml"
+            line="10"
+            column="13"
+            startOffset="163"
+            endLine="10"
+            endColumn="20"
+            endOffset="170"/>
     </incident>
 
     <incident
@@ -112,12 +132,12 @@
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="9"
+            line="10"
             column="13"
-            startOffset="143"
-            endLine="9"
+            startOffset="163"
+            endLine="10"
             endColumn="20"
-            endOffset="150"/>
+            endOffset="170"/>
     </incident>
 
     <incident
@@ -132,32 +152,32 @@
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="9"
+            line="10"
             column="13"
-            startOffset="143"
-            endLine="9"
+            startOffset="163"
+            endLine="10"
             endColumn="20"
-            endOffset="150"/>
+            endOffset="170"/>
     </incident>
 
     <incident
         id="GradleDependency"
         severity="warning"
-        message="A newer version of androidx.activity:activity-compose than 1.9.3 is available: 1.13.0">
+        message="A newer version of androidx.activity:activity-compose than 1.9.3 is available: 1.13.1">
         <fix-replace
-            description="Change to 1.13.0"
+            description="Change to 1.13.1"
             family="Update versions"
             oldString="1.9.3"
-            replacement="1.13.0"
+            replacement="1.13.1"
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="10"
+            line="11"
             column="19"
-            startOffset="169"
-            endLine="10"
+            startOffset="189"
+            endLine="11"
             endColumn="26"
-            endOffset="176"/>
+            endOffset="196"/>
     </incident>
 
     <incident
@@ -172,12 +192,12 @@
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="11"
+            line="12"
             column="14"
-            startOffset="190"
-            endLine="11"
+            startOffset="210"
+            endLine="12"
             endColumn="26"
-            endOffset="202"/>
+            endOffset="222"/>
     </incident>
 
     <incident
@@ -192,12 +212,12 @@
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="12"
+            line="13"
             column="21"
-            startOffset="223"
-            endLine="12"
+            startOffset="243"
+            endLine="13"
             endColumn="28"
-            endOffset="230"/>
+            endOffset="250"/>
     </incident>
 
     <incident
@@ -212,12 +232,12 @@
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="13"
+            line="14"
             column="16"
-            startOffset="246"
-            endLine="13"
+            startOffset="266"
+            endLine="14"
             endColumn="23"
-            endOffset="253"/>
+            endOffset="273"/>
     </incident>
 
     <incident
@@ -232,12 +252,12 @@
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="14"
+            line="15"
             column="16"
-            startOffset="269"
-            endLine="14"
+            startOffset="289"
+            endLine="15"
             endColumn="23"
-            endOffset="276"/>
+            endOffset="296"/>
     </incident>
 
     <incident
@@ -252,12 +272,12 @@
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="16"
+            line="17"
             column="8"
-            startOffset="285"
-            endLine="16"
+            startOffset="305"
+            endLine="17"
             endColumn="15"
-            endOffset="292"/>
+            endOffset="312"/>
     </incident>
 
     <incident
@@ -272,12 +292,12 @@
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="16"
+            line="17"
             column="8"
-            startOffset="285"
-            endLine="16"
+            startOffset="305"
+            endLine="17"
             endColumn="15"
-            endOffset="292"/>
+            endOffset="312"/>
     </incident>
 
     <incident
@@ -292,12 +312,12 @@
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="16"
+            line="17"
             column="8"
-            startOffset="285"
-            endLine="16"
+            startOffset="305"
+            endLine="17"
             endColumn="15"
-            endOffset="292"/>
+            endOffset="312"/>
     </incident>
 
     <incident
@@ -312,72 +332,72 @@
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="17"
+            line="18"
             column="13"
-            startOffset="305"
-            endLine="17"
+            startOffset="325"
+            endLine="18"
             endColumn="20"
-            endOffset="312"/>
+            endOffset="332"/>
     </incident>
 
     <incident
         id="GradleDependency"
         severity="warning"
-        message="A newer version of androidx.media3:media3-common than 1.5.1 is available: 1.11.1">
+        message="A newer version of androidx.media3:media3-common than 1.5.1 is available: 1.11.2">
         <fix-replace
-            description="Change to 1.11.1"
+            description="Change to 1.11.2"
             family="Update versions"
             oldString="1.5.1"
-            replacement="1.11.1"
+            replacement="1.11.2"
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="20"
+            line="21"
             column="10"
-            startOffset="358"
-            endLine="20"
+            startOffset="378"
+            endLine="21"
             endColumn="17"
-            endOffset="365"/>
+            endOffset="385"/>
     </incident>
 
     <incident
         id="GradleDependency"
         severity="warning"
-        message="A newer version of androidx.media3:media3-exoplayer than 1.5.1 is available: 1.11.1">
+        message="A newer version of androidx.media3:media3-exoplayer than 1.5.1 is available: 1.11.2">
         <fix-replace
-            description="Change to 1.11.1"
+            description="Change to 1.11.2"
             family="Update versions"
             oldString="1.5.1"
-            replacement="1.11.1"
+            replacement="1.11.2"
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="20"
+            line="21"
             column="10"
-            startOffset="358"
-            endLine="20"
+            startOffset="378"
+            endLine="21"
             endColumn="17"
-            endOffset="365"/>
+            endOffset="385"/>
     </incident>
 
     <incident
         id="GradleDependency"
         severity="warning"
-        message="A newer version of androidx.media3:media3-ui than 1.5.1 is available: 1.11.1">
+        message="A newer version of androidx.media3:media3-ui than 1.5.1 is available: 1.11.2">
         <fix-replace
-            description="Change to 1.11.1"
+            description="Change to 1.11.2"
             family="Update versions"
             oldString="1.5.1"
-            replacement="1.11.1"
+            replacement="1.11.2"
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="20"
+            line="21"
             column="10"
-            startOffset="358"
-            endLine="20"
+            startOffset="378"
+            endLine="21"
             endColumn="17"
-            endOffset="365"/>
+            endOffset="385"/>
     </incident>
 
     <incident
@@ -392,12 +412,12 @@
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="21"
+            line="22"
             column="15"
-            startOffset="380"
-            endLine="21"
+            startOffset="400"
+            endLine="22"
             endColumn="23"
-            endOffset="388"/>
+            endOffset="408"/>
     </incident>
 
     <incident
@@ -412,12 +432,12 @@
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="26"
+            line="27"
             column="17"
-            startOffset="459"
-            endLine="26"
+            startOffset="479"
+            endLine="27"
             endColumn="24"
-            endOffset="466"/>
+            endOffset="486"/>
     </incident>
 
     <incident
@@ -432,12 +452,12 @@
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="27"
+            line="28"
             column="16"
-            startOffset="482"
-            endLine="27"
+            startOffset="502"
+            endLine="28"
             endColumn="23"
-            endOffset="489"/>
+            endOffset="509"/>
     </incident>
 
     <incident
@@ -452,12 +472,12 @@
             priority="0"/>
         <location
             file="../gradle/libs.versions.toml"
-            line="28"
+            line="29"
             column="15"
-            startOffset="504"
-            endLine="28"
+            startOffset="524"
+            endLine="29"
             endColumn="22"
-            endOffset="511"/>
+            endOffset="531"/>
     </incident>
 
     <incident
@@ -466,12 +486,83 @@
         message="Modifier parameter should be the first optional parameter">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/status/saver/core/designsystem/Components.kt"
-            line="129"
+            line="136"
             column="5"
-            startOffset="4853"
-            endLine="129"
+            startOffset="5212"
+            endLine="136"
             endColumn="13"
-            endOffset="4861"/>
+            endOffset="5220"/>
+    </incident>
+
+    <incident
+        id="SwitchIntDef"
+        severity="warning"
+        message="Switch statement on an `int` with known associated constant missing case `Player.STATE_BUFFERING`, `Player.STATE_IDLE`">
+        <fix-data cases="androidx.media3.common.Player.STATE_BUFFERING, androidx.media3.common.Player.STATE_IDLE"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/status/saver/feature/viewer/MediaViewerScreen.kt"
+            line="437"
+            column="17"
+            startOffset="17543"
+            endLine="437"
+            endColumn="21"
+            endOffset="17547"/>
+    </incident>
+
+    <incident
+        id="PluralsCandidate"
+        severity="warning"
+        message="Formatting %d followed by words (&quot;selected&quot;): This should probably be a plural rather than a string">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/values/strings.xml"
+            line="29"
+            column="5"
+            startOffset="1236"
+            endLine="29"
+            endColumn="57"
+            endOffset="1288"/>
+    </incident>
+
+    <incident
+        id="PluralsCandidate"
+        severity="warning"
+        message="Formatting %d followed by words (&quot;item&quot;): This should probably be a plural rather than a string">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/values/strings.xml"
+            line="48"
+            column="5"
+            startOffset="2371"
+            endLine="48"
+            endColumn="71"
+            endOffset="2437"/>
+    </incident>
+
+    <incident
+        id="PluralsCandidate"
+        severity="warning"
+        message="Formatting %d followed by words (&quot;item&quot;): This should probably be a plural rather than a string">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/values/strings.xml"
+            line="53"
+            column="5"
+            startOffset="2840"
+            endLine="53"
+            endColumn="76"
+            endOffset="2911"/>
+    </incident>
+
+    <incident
+        id="PluralsCandidate"
+        severity="warning"
+        message="Formatting %d followed by words (&quot;item&quot;): This should probably be a plural rather than a string">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/values/strings.xml"
+            line="65"
+            column="5"
+            startOffset="3728"
+            endLine="65"
+            endColumn="64"
+            endOffset="3787"/>
     </incident>
 
 </incidents>
