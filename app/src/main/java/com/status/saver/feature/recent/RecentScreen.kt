@@ -3,6 +3,8 @@ package com.status.saver.feature.recent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -50,9 +53,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -65,10 +72,16 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import coil.request.videoFrameMillis
+import coil.size.Precision
 import com.status.saver.R
+import kotlinx.coroutines.launch
 import com.status.saver.core.common.FormatUtils
 import com.status.saver.core.designsystem.AppColors
 import com.status.saver.core.designsystem.AppShapes
@@ -89,6 +102,24 @@ fun RecentScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val haptics = LocalHapticFeedback.current
+    val gridState = rememberLazyGridState()
+    val coroutineScope = rememberCoroutineScope()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var hasResumedOnce by remember { mutableStateOf(false) }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                if (hasResumedOnce) {
+                    viewModel.refreshSilently()
+                } else {
+                    hasResumedOnce = true
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val downloadedText = stringResource(R.string.msg_downloaded_to_gallery)
     val alreadyDownloadedText = stringResource(R.string.msg_already_downloaded)
@@ -225,7 +256,13 @@ fun RecentScreen(
 
             MediaFilterChipRow(
                 selectedFilter = uiState.selectedFilter,
-                onSelectFilter = { viewModel.selectFilter(it) },
+                onSelectFilter = { filter ->
+                    viewModel.selectFilter(filter)
+                    coroutineScope.launch { gridState.scrollToItem(0) }
+                },
+                onReselectFilter = {
+                    coroutineScope.launch { gridState.animateScrollToItem(0) }
+                },
                 counts = uiState.filterCounts,
                 modifier = Modifier.padding(horizontal = AppSpacing.lg, vertical = AppSpacing.xs)
             )
@@ -266,6 +303,7 @@ fun RecentScreen(
                     }
                     else -> {
                         LazyVerticalGrid(
+                            state = gridState,
                             columns = GridCells.Adaptive(minSize = 152.dp),
                             contentPadding = PaddingValues(AppSpacing.lg),
                             horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
@@ -274,7 +312,8 @@ fun RecentScreen(
                         ) {
                             itemsIndexed(
                                 items = uiState.visibleItems,
-                                key = { _, item -> item.sourceUri }
+                                key = { _, item -> item.sourceUri },
+                                contentType = { _, item -> item.mediaType }
                             ) { index, item ->
                                 StatusGridCard(
                                     item = item,
@@ -337,6 +376,10 @@ fun RecentScreen(
     }
 }
 
+private val CardBottomScrim = Brush.verticalGradient(
+    colors = listOf(Color.Transparent, Color(0xBB000000))
+)
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun StatusGridCard(
@@ -349,138 +392,141 @@ private fun StatusGridCard(
     onSaveClick: () -> Unit
 ) {
     val context = LocalContext.current
+    val imageRequest = remember(item.sourceUri, item.mediaType) {
+        ImageRequest.Builder(context)
+            .data(item.sourceUri)
+            .size(240, 300)
+            .precision(Precision.INEXACT)
+            .apply {
+                if (item.mediaType == MediaType.VIDEO) {
+                    videoFrameMillis(0L)
+                }
+            }
+            .crossfade(false)
+            .build()
+    }
+    val sizeText = remember(item.sizeBytes) { FormatUtils.formatFileSize(item.sizeBytes) }
+    val timeText = remember(item.lastModified) { FormatUtils.formatRelativeTime(item.lastModified) }
     val borderColor = if (isSelected) {
         MaterialTheme.colorScheme.primary
     } else {
         StatusVaultThemeDefaults.extendedColors.border
     }
 
-    Surface(
-        shape = AppShapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(if (isSelected) 2.dp else 1.dp, borderColor),
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(0.82f)
             .clip(AppShapes.medium)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(if (isSelected) 2.dp else 1.dp, borderColor, AppShapes.medium)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick
             )
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            AsyncImage(
-                model = ImageRequest.Builder(context)
-                    .data(item.sourceUri)
-                    .size(480)
-                    .crossfade(true)
-                    .build(),
-                contentDescription = item.fileName,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
+        AsyncImage(
+            model = imageRequest,
+            contentDescription = item.fileName,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
 
-            // Bottom gradient scrim for legible metadata
+        // Bottom gradient scrim for legible metadata
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(68.dp)
+                .align(Alignment.BottomCenter)
+                .background(CardBottomScrim)
+        )
+
+        // Top-left video badge
+        if (item.mediaType == MediaType.VIDEO) {
+            VideoDurationBadge(
+                durationText = if (item.durationMs > 0L) FormatUtils.formatDuration(item.durationMs) else null,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(AppSpacing.sm)
+            )
+        }
+
+        // Top-right selection checkbox or saved indicator
+        if (isSelectionMode) {
+            Icon(
+                imageVector = if (isSelected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                contentDescription = if (isSelected) "Selected" else "Not selected",
+                tint = if (isSelected) MaterialTheme.colorScheme.primary else Color.White,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(AppSpacing.sm)
+                    .size(24.dp)
+                    .clip(CircleShape)
+                    .background(if (isSelected) Color.White else Color.Black.copy(alpha = 0.35f))
+            )
+        } else if (item.isSaved) {
             Box(
+                contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(68.dp)
-                    .align(Alignment.BottomCenter)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color(0xBB000000))
-                        )
-                    )
-            )
-
-            // Top-left video badge
-            if (item.mediaType == MediaType.VIDEO) {
-                VideoDurationBadge(
-                    durationText = FormatUtils.formatDuration(item.durationMs),
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(AppSpacing.sm)
-                )
-            }
-
-            // Top-right selection checkbox or saved indicator
-            if (isSelectionMode) {
-                Icon(
-                    imageVector = if (isSelected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                    contentDescription = if (isSelected) "Selected" else "Not selected",
-                    tint = if (isSelected) MaterialTheme.colorScheme.primary else Color.White,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(AppSpacing.sm)
-                        .size(24.dp)
-                        .clip(CircleShape)
-                        .background(if (isSelected) Color.White else Color.Black.copy(alpha = 0.35f))
-                )
-            } else if (item.isSaved) {
-                Surface(
-                    shape = CircleShape,
-                    color = AppColors.Success,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(AppSpacing.sm)
-                        .size(24.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.DownloadDone,
-                            contentDescription = "Already saved",
-                            tint = Color.White,
-                            modifier = Modifier.size(14.dp)
-                        )
-                    }
-                }
-            }
-
-            // Bottom metadata + save button
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter)
-                    .padding(horizontal = AppSpacing.sm, vertical = AppSpacing.sm),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                    .align(Alignment.TopEnd)
+                    .padding(AppSpacing.sm)
+                    .size(24.dp)
+                    .clip(CircleShape)
+                    .background(AppColors.Success)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = FormatUtils.formatFileSize(item.sizeBytes),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White
-                    )
-                    Text(
-                        text = FormatUtils.formatRelativeTime(item.lastModified),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Rounded.DownloadDone,
+                    contentDescription = "Already saved",
+                    tint = Color.White,
+                    modifier = Modifier.size(14.dp)
+                )
+            }
+        }
 
-                if (!isSelectionMode) {
-                    Surface(
-                        onClick = onSaveClick,
-                        shape = CircleShape,
-                        color = if (item.isSaved) AppColors.Success else MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(34.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            if (isSaving) {
-                                CircularProgressIndicator(
-                                    color = Color.White,
-                                    strokeWidth = 2.dp,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = if (item.isSaved) Icons.Rounded.DownloadDone else Icons.Rounded.Download,
-                                    contentDescription = if (item.isSaved) stringResource(R.string.action_downloaded) else stringResource(R.string.action_download),
-                                    tint = Color.White,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
+        // Bottom metadata + save button
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = AppSpacing.sm, vertical = AppSpacing.sm),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = sizeText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White
+                )
+                Text(
+                    text = timeText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.8f)
+                )
+            }
+
+            if (!isSelectionMode) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(if (item.isSaved) AppColors.Success else MaterialTheme.colorScheme.primary)
+                        .clickable(onClick = onSaveClick)
+                ) {
+                    if (isSaving) {
+                        CircularProgressIndicator(
+                            color = Color.White,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = if (item.isSaved) Icons.Rounded.DownloadDone else Icons.Rounded.Download,
+                            contentDescription = if (item.isSaved) stringResource(R.string.action_downloaded) else stringResource(R.string.action_download),
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                 }
             }

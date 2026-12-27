@@ -6,6 +6,7 @@ import coil.ImageLoader
 import coil.decode.VideoFrameDecoder
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
+import kotlinx.coroutines.Dispatchers
 import com.status.saver.data.local.dao.CollectionDao
 import com.status.saver.data.local.dao.SavedMediaDao
 import com.status.saver.data.local.database.StatusVaultDatabase
@@ -54,9 +55,12 @@ object DatabaseModule {
             .components {
                 add(VideoFrameDecoder.Factory())
             }
+            .fetcherDispatcher(Dispatchers.IO.limitedParallelism(4))
+            .decoderDispatcher(Dispatchers.IO.limitedParallelism(2))
+            .allowRgb565(true)
             .memoryCache {
                 MemoryCache.Builder(context)
-                    .maxSizePercent(0.20)
+                    .maxSizePercent(0.25)
                     .build()
             }
             .diskCache {
@@ -65,7 +69,7 @@ object DatabaseModule {
                     .maxSizePercent(0.05)
                     .build()
             }
-            .crossfade(true)
+            .crossfade(false)
             .build()
     }
 }

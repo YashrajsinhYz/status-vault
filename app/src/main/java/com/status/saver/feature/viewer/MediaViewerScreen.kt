@@ -77,6 +77,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
@@ -89,10 +91,12 @@ import com.status.saver.core.designsystem.AppShapes
 import com.status.saver.core.designsystem.AppSpacing
 import com.status.saver.domain.model.MediaType
 import com.status.saver.domain.model.StatusItem
+import com.status.saver.domain.repository.PreferencesRepository
 import com.status.saver.domain.usecase.SaveStatus
 import com.status.saver.platform.sharing.ShareManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -110,7 +114,8 @@ data class ViewerMediaItem(
 @HiltViewModel
 class MediaViewerViewModel @Inject constructor(
     private val saveStatusUseCase: SaveStatus,
-    private val shareManager: ShareManager
+    private val shareManager: ShareManager,
+    private val preferencesRepository: PreferencesRepository
 ) : ViewModel() {
 
     fun saveItem(
@@ -144,9 +149,12 @@ class MediaViewerViewModel @Inject constructor(
     }
 
     fun shareItem(item: ViewerMediaItem, onError: (String) -> Unit) {
-        when (val result = shareManager.shareMedia(item.uri, item.mimeType)) {
-            is AppResult.Error -> onError(result.error.userMessage)
-            is AppResult.Success -> Unit
+        viewModelScope.launch {
+            val activeSource = preferencesRepository.preferencesFlow.first().activeSource
+            when (val result = shareManager.shareToWhatsApp(item.uri, item.mimeType, activeSource)) {
+                is AppResult.Error -> onError(result.error.userMessage)
+                is AppResult.Success -> Unit
+            }
         }
     }
 }
@@ -262,7 +270,7 @@ fun MediaViewerScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (allowSaveAction) {
-                        Button(
+                        OutlinedButton(
                             onClick = {
                                 viewModel.saveItem(
                                     item = currentItem,
@@ -274,9 +282,13 @@ fun MediaViewerScreen(
                                 }
                             },
                             shape = AppShapes.large,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isCurrentSaved) AppColors.Success else MaterialTheme.colorScheme.primary,
-                                contentColor = Color.White
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = if (isCurrentSaved) AppColors.Success else Color.White.copy(alpha = 0.28f)
+                            ),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (isCurrentSaved) AppColors.Success.copy(alpha = 0.16f) else Color.Transparent,
+                                contentColor = if (isCurrentSaved) AppColors.Success else Color.White
                             ),
                             contentPadding = PaddingValues(vertical = 12.dp),
                             modifier = Modifier.weight(1f)
@@ -298,13 +310,15 @@ fun MediaViewerScreen(
                         }
                     }
 
-                    OutlinedButton(
+                    Button(
                         onClick = {
                             viewModel.shareItem(currentItem) { err -> snackbarMessage = err }
                         },
                         shape = AppShapes.large,
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         contentPadding = PaddingValues(vertical = 12.dp),
                         modifier = Modifier.weight(1f)
                     ) {
@@ -404,6 +418,7 @@ private fun ZoomableImagePage(
     }
 }
 
+@androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 private fun VideoViewerPage(
     uriString: String,
@@ -415,14 +430,24 @@ private fun VideoViewerPage(
     var hasError by remember { mutableStateOf(false) }
     var isPlaying by remember { mutableStateOf(true) }
     var durationMs by remember { mutableLongStateOf(0L) }
-    var positionMs by remember { mutableLongStateOf(0L) }
 
     val exoPlayer = remember(uriString) {
-        ExoPlayer.Builder(context).build().apply {
-            setMediaItem(MediaItem.fromUri(Uri.parse(uriString)))
-            repeatMode = Player.REPEAT_MODE_OFF
-            prepare()
-        }
+        val loadControl = DefaultLoadControl.Builder()
+            .setBufferDurationsMs(
+                /* minBufferMs = */ 1500,
+                /* maxBufferMs = */ 10000,
+                /* bufferForPlaybackMs = */ 250,
+                /* bufferForPlaybackAfterRebufferMs = */ 500
+            )
+            .build()
+        ExoPlayer.Builder(context)
+            .setLoadControl(loadControl)
+            .build()
+            .apply {
+                setMediaItem(MediaItem.fromUri(Uri.parse(uriString)))
+                repeatMode = Player.REPEAT_MODE_OFF
+                prepare()
+            }
     }
 
     LaunchedEffect(isActivePage) {
@@ -442,7 +467,6 @@ private fun VideoViewerPage(
                     Player.STATE_ENDED -> {
                         exoPlayer.playWhenReady = false
                         isPlaying = false
-                        positionMs = exoPlayer.duration.coerceAtLeast(0L)
                     }
                 }
             }
@@ -467,14 +491,6 @@ private fun VideoViewerPage(
             lifecycleOwner.lifecycle.removeObserver(lifecycleObserver)
             exoPlayer.removeListener(listener)
             exoPlayer.release()
-        }
-    }
-
-    LaunchedEffect(exoPlayer, isPlaying) {
-        while (isPlaying) {
-            positionMs = exoPlayer.currentPosition.coerceAtLeast(0L)
-            durationMs = exoPlayer.duration.coerceAtLeast(0L)
-            delay(250L)
         }
     }
 
@@ -508,63 +524,88 @@ private fun VideoViewerPage(
                 )
             }
         } else {
-            // Controls positioned cleanly above the floating action dock
-            Column(
+            VideoControlsOverlay(
+                exoPlayer = exoPlayer,
+                isPlaying = isPlaying,
+                durationMs = durationMs,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .safeDrawingPadding()
                     .padding(horizontal = AppSpacing.lg)
                     .padding(bottom = 92.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
-                ) {
-                    IconButton(
-                        onClick = {
-                            if (exoPlayer.isPlaying) {
-                                exoPlayer.pause()
-                            } else {
-                                if (exoPlayer.playbackState == Player.STATE_ENDED) {
-                                    exoPlayer.seekTo(0L)
-                                }
-                                exoPlayer.play()
-                            }
+            )
+        }
+    }
+}
+
+@Composable
+private fun VideoControlsOverlay(
+    exoPlayer: ExoPlayer,
+    isPlaying: Boolean,
+    durationMs: Long,
+    modifier: Modifier = Modifier
+) {
+    var positionMs by remember(exoPlayer) { mutableLongStateOf(0L) }
+
+    LaunchedEffect(exoPlayer, isPlaying) {
+        while (isPlaying) {
+            positionMs = exoPlayer.currentPosition.coerceAtLeast(0L)
+            delay(250L)
+        }
+        if (exoPlayer.playbackState == Player.STATE_ENDED) {
+            positionMs = durationMs
+        }
+    }
+
+    Column(modifier = modifier) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+        ) {
+            IconButton(
+                onClick = {
+                    if (exoPlayer.isPlaying) {
+                        exoPlayer.pause()
+                    } else {
+                        if (exoPlayer.playbackState == Player.STATE_ENDED) {
+                            exoPlayer.seekTo(0L)
+                            positionMs = 0L
                         }
-                    ) {
-                        Icon(
-                            imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (isPlaying) "Pause" else "Play",
-                            tint = Color.White
-                        )
+                        exoPlayer.play()
                     }
-                    Text(
-                        text = FormatUtils.formatDuration(positionMs),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White
-                    )
-                    Slider(
-                        value = if (durationMs > 0L) positionMs.toFloat() / durationMs else 0f,
-                        onValueChange = { fraction ->
-                            val target = (fraction * durationMs).toLong()
-                            exoPlayer.seekTo(target)
-                            positionMs = target
-                        },
-                        colors = SliderDefaults.colors(
-                            thumbColor = Color.White,
-                            activeTrackColor = MaterialTheme.colorScheme.primary,
-                            inactiveTrackColor = Color.White.copy(alpha = 0.35f)
-                        ),
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(
-                        text = FormatUtils.formatDuration(durationMs),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White
-                    )
                 }
+            ) {
+                Icon(
+                    imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    contentDescription = if (isPlaying) "Pause" else "Play",
+                    tint = Color.White
+                )
             }
+            Text(
+                text = FormatUtils.formatDuration(positionMs),
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White
+            )
+            Slider(
+                value = if (durationMs > 0L) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f,
+                onValueChange = { fraction ->
+                    val target = (fraction * durationMs).toLong()
+                    exoPlayer.seekTo(target)
+                    positionMs = target
+                },
+                colors = SliderDefaults.colors(
+                    thumbColor = Color.White,
+                    activeTrackColor = MaterialTheme.colorScheme.primary,
+                    inactiveTrackColor = Color.White.copy(alpha = 0.35f)
+                ),
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = FormatUtils.formatDuration(durationMs),
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White
+            )
         }
     }
 }

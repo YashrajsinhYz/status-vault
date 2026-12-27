@@ -44,7 +44,8 @@ fun MediaFilterChipRow(
     selectedFilter: MediaFilter,
     onSelectFilter: (MediaFilter) -> Unit,
     modifier: Modifier = Modifier,
-    counts: Map<MediaFilter, Int> = emptyMap()
+    counts: Map<MediaFilter, Int> = emptyMap(),
+    onReselectFilter: (MediaFilter) -> Unit = {}
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -61,7 +62,13 @@ fun MediaFilterChipRow(
             val labelText = if (count != null) "$localizedName ($count)" else localizedName
             FilterChip(
                 selected = selected,
-                onClick = { onSelectFilter(filter) },
+                onClick = {
+                    if (selected) {
+                        onReselectFilter(filter)
+                    } else {
+                        onSelectFilter(filter)
+                    }
+                },
                 label = {
                     Text(
                         text = labelText,
@@ -96,7 +103,7 @@ fun MediaFilterChipRow(
 
 @Composable
 fun VideoDurationBadge(
-    durationText: String,
+    durationText: String?,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -113,13 +120,15 @@ fun VideoDurationBadge(
                 imageVector = Icons.Rounded.PlayArrow,
                 contentDescription = "Video",
                 tint = Color.White,
-                modifier = Modifier.size(13.dp)
+                modifier = Modifier.size(14.dp)
             )
-            Text(
-                text = durationText,
-                style = MaterialTheme.typography.labelSmall,
-                color = Color.White
-            )
+            if (!durationText.isNullOrBlank()) {
+                Text(
+                    text = durationText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White
+                )
+            }
         }
     }
 }

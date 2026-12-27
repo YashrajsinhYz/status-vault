@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BookmarkBorder
@@ -50,6 +51,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,7 +68,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import coil.request.videoFrameMillis
+import coil.size.Precision
 import com.status.saver.R
+import kotlinx.coroutines.launch
 import com.status.saver.core.common.AppResult
 import com.status.saver.core.common.FormatUtils
 import com.status.saver.core.designsystem.AppColors
@@ -238,6 +243,8 @@ fun SavedScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var showSortMenu by remember { mutableStateOf(false) }
+    val gridState = rememberLazyGridState()
+    val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(uiState.snackbarMessage) {
         val message = uiState.snackbarMessage ?: return@LaunchedEffect
@@ -328,7 +335,13 @@ fun SavedScreen(
             ) {
                 MediaFilterChipRow(
                     selectedFilter = uiState.selectedFilter,
-                    onSelectFilter = { viewModel.selectFilter(it) },
+                    onSelectFilter = { filter ->
+                        viewModel.selectFilter(filter)
+                        coroutineScope.launch { gridState.scrollToItem(0) }
+                    },
+                    onReselectFilter = {
+                        coroutineScope.launch { gridState.animateScrollToItem(0) }
+                    },
                     modifier = Modifier.weight(1f)
                 )
                 FilterChip(
@@ -362,6 +375,7 @@ fun SavedScreen(
                 )
             } else {
                 LazyVerticalGrid(
+                    state = gridState,
                     columns = GridCells.Adaptive(minSize = 152.dp),
                     contentPadding = PaddingValues(AppSpacing.lg),
                     horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
@@ -370,7 +384,8 @@ fun SavedScreen(
                 ) {
                     itemsIndexed(
                         items = uiState.visibleItems,
-                        key = { _, item -> item.id }
+                        key = { _, item -> item.id },
+                        contentType = { _, item -> item.mediaType }
                     ) { index, item ->
                         SavedMediaCard(
                             item = item,
@@ -411,6 +426,10 @@ fun SavedScreen(
     }
 }
 
+private val SavedCardBottomScrim = Brush.verticalGradient(
+    listOf(Color.Transparent, Color(0xBB000000))
+)
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SavedMediaCard(
@@ -422,6 +441,19 @@ private fun SavedMediaCard(
     onToggleFavorite: () -> Unit
 ) {
     val context = LocalContext.current
+    val imageRequest = remember(item.savedUri, item.mediaType) {
+        ImageRequest.Builder(context)
+            .data(item.savedUri)
+            .size(240, 300)
+            .precision(Precision.INEXACT)
+            .apply {
+                if (item.mediaType == MediaType.VIDEO) {
+                    videoFrameMillis(0L)
+                }
+            }
+            .crossfade(false)
+            .build()
+    }
     Surface(
         shape = AppShapes.medium,
         color = MaterialTheme.colorScheme.surface,
@@ -440,11 +472,7 @@ private fun SavedMediaCard(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             AsyncImage(
-                model = ImageRequest.Builder(context)
-                    .data(item.savedUri)
-                    .size(480)
-                    .crossfade(true)
-                    .build(),
+                model = imageRequest,
                 contentDescription = item.fileName,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
@@ -455,9 +483,7 @@ private fun SavedMediaCard(
                     .fillMaxWidth()
                     .height(60.dp)
                     .align(Alignment.BottomCenter)
-                    .background(
-                        Brush.verticalGradient(listOf(Color.Transparent, Color(0xBB000000)))
-                    )
+                    .background(SavedCardBottomScrim)
             )
 
             if (isSelectionMode) {

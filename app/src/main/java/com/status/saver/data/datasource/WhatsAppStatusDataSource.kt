@@ -2,7 +2,6 @@ package com.status.saver.data.datasource
 
 import android.content.Context
 import android.content.Intent
-import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.provider.DocumentsContract
@@ -178,40 +177,10 @@ class WhatsAppStatusDataSource @Inject constructor(
             }
 
             try {
-                val files = statusesDir.listFiles()
-                val items = files.mapNotNull { doc ->
-                    if (!doc.isFile) return@mapNotNull null
-                    val name = doc.name ?: return@mapNotNull null
-                    if (name.startsWith(".") || name.equals("nomedia", ignoreCase = true)) {
-                        return@mapNotNull null
-                    }
-                    val mime = resolveMimeType(doc.type, name) ?: return@mapNotNull null
-                    val mediaType = when {
-                        mime.startsWith("image/") -> MediaType.IMAGE
-                        mime.startsWith("video/") -> MediaType.VIDEO
-                        else -> return@mapNotNull null
-                    }
-
-                    val sizeBytes = doc.length()
-                    val lastModified = doc.lastModified()
-                    val durationMs = if (mediaType == MediaType.VIDEO) {
-                        extractVideoDurationSafe(doc.uri)
-                    } else {
-                        0L
-                    }
-
-                    StatusItem(
-                        sourceUri = doc.uri.toString(),
-                        fileName = name,
-                        mimeType = mime,
-                        mediaType = mediaType,
-                        sizeBytes = sizeBytes,
-                        lastModified = lastModified,
-                        durationMs = durationMs
-                    )
-                }.sortedByDescending { it.lastModified }
-
-                val uniqueItems = deduplicateStatuses(items)
+                val items = queryStatusesViaSingleCursor(treeUri, statusesDir)
+                    ?: listStatusesViaDocumentFile(statusesDir)
+                val sorted = items.sortedByDescending { it.lastModified }
+                val uniqueItems = deduplicateStatuses(sorted)
                 AppResult.Success(uniqueItems)
             } catch (e: SecurityException) {
                 Log.w(TAG, "Permission revoked during status scan", e)
@@ -297,6 +266,93 @@ class WhatsAppStatusDataSource @Inject constructor(
         }
     }
 
+    /**
+     * Queries all children of `.Statuses` in a single ContentResolver IPC call instead of
+     * N * 5 calls via DocumentFile.listFiles(), making large folders load in milliseconds.
+     */
+    private fun queryStatusesViaSingleCursor(treeUri: Uri, statusesDir: DocumentFile): List<StatusItem>? {
+        val dirDocId = runCatching { DocumentsContract.getDocumentId(statusesDir.uri) }.getOrNull()
+            ?: return null
+        val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, dirDocId)
+        val projection = arrayOf(
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
+            DocumentsContract.Document.COLUMN_SIZE,
+            DocumentsContract.Document.COLUMN_LAST_MODIFIED
+        )
+
+        val cursor = context.contentResolver.query(childrenUri, projection, null, null, null)
+            ?: return null
+
+        val items = ArrayList<StatusItem>()
+        cursor.use { c ->
+            val idIdx = c.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+            val nameIdx = c.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+            val mimeIdx = c.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE)
+            val sizeIdx = c.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
+            val modIdx = c.getColumnIndex(DocumentsContract.Document.COLUMN_LAST_MODIFIED)
+
+            while (c.moveToNext()) {
+                val docId = if (idIdx >= 0) c.getString(idIdx) else null ?: continue
+                val name = if (nameIdx >= 0) c.getString(nameIdx) else null ?: continue
+                if (name.startsWith(".") || name.equals("nomedia", ignoreCase = true)) continue
+
+                val reportedMime = if (mimeIdx >= 0) c.getString(mimeIdx) else null
+                if (reportedMime == DocumentsContract.Document.MIME_TYPE_DIR) continue
+
+                val mime = resolveMimeType(reportedMime, name) ?: continue
+                val mediaType = when {
+                    mime.startsWith("image/") -> MediaType.IMAGE
+                    mime.startsWith("video/") -> MediaType.VIDEO
+                    else -> continue
+                }
+
+                val sizeBytes = if (sizeIdx >= 0 && !c.isNull(sizeIdx)) c.getLong(sizeIdx) else 0L
+                val lastModified = if (modIdx >= 0 && !c.isNull(modIdx)) c.getLong(modIdx) else 0L
+                val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
+
+                items.add(
+                    StatusItem(
+                        sourceUri = docUri.toString(),
+                        fileName = name,
+                        mimeType = mime,
+                        mediaType = mediaType,
+                        sizeBytes = sizeBytes,
+                        lastModified = lastModified,
+                        durationMs = 0L
+                    )
+                )
+            }
+        }
+        return items
+    }
+
+    private fun listStatusesViaDocumentFile(statusesDir: DocumentFile): List<StatusItem> {
+        return statusesDir.listFiles().mapNotNull { doc ->
+            if (!doc.isFile) return@mapNotNull null
+            val name = doc.name ?: return@mapNotNull null
+            if (name.startsWith(".") || name.equals("nomedia", ignoreCase = true)) {
+                return@mapNotNull null
+            }
+            val mime = resolveMimeType(doc.type, name) ?: return@mapNotNull null
+            val mediaType = when {
+                mime.startsWith("image/") -> MediaType.IMAGE
+                mime.startsWith("video/") -> MediaType.VIDEO
+                else -> return@mapNotNull null
+            }
+            StatusItem(
+                sourceUri = doc.uri.toString(),
+                fileName = name,
+                mimeType = mime,
+                mediaType = mediaType,
+                sizeBytes = doc.length(),
+                lastModified = doc.lastModified(),
+                durationMs = 0L
+            )
+        }
+    }
+
     private fun deduplicateStatuses(items: List<StatusItem>): List<StatusItem> {
         if (items.size <= 1) return items
 
@@ -345,19 +401,6 @@ class WhatsAppStatusDataSource @Inject constructor(
             "${item.mediaType}:${item.sizeBytes}:$hex"
         } catch (_: Exception) {
             "${item.mediaType}:${item.sizeBytes}:${item.fileName}"
-        }
-    }
-
-    private fun extractVideoDurationSafe(uri: Uri): Long {
-        val retriever = MediaMetadataRetriever()
-        return try {
-            retriever.setDataSource(context, uri)
-            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
-                ?.toLongOrNull() ?: 0L
-        } catch (_: Exception) {
-            0L
-        } finally {
-            runCatching { retriever.release() }
         }
     }
 

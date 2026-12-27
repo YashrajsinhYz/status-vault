@@ -128,6 +128,39 @@ class RecentViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Silently checks for newly viewed statuses when returning from background/Recents
+     * without flashing loading spinners if items are already displayed.
+     */
+    fun refreshSilently() {
+        if (scanJob?.isActive == true) return
+        scanJob = viewModelScope.launch {
+            when (val result = scanStatusesUseCase()) {
+                is AppResult.Success -> {
+                    _uiState.update { current ->
+                        if (current.allItems == result.data && current.error == null) {
+                            current
+                        } else {
+                            current.copy(
+                                isLoading = false,
+                                isRefreshing = false,
+                                allItems = result.data,
+                                error = null
+                            )
+                        }
+                    }
+                }
+                is AppResult.Error -> {
+                    if (_uiState.value.allItems.isEmpty()) {
+                        _uiState.update {
+                            it.copy(isLoading = false, isRefreshing = false, error = result.error)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     fun selectFilter(filter: MediaFilter) {
         _uiState.update { it.copy(selectedFilter = filter) }
     }

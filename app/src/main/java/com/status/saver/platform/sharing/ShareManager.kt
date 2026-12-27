@@ -55,6 +55,7 @@ class ShareManager @Inject constructor(
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
             type = mimeType
             putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newRawUri("", uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             if (targetPackage != null) {
                 setPackage(targetPackage)
@@ -109,6 +110,9 @@ class ShareManager @Inject constructor(
         val intent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
             type = combinedMime
             putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            clipData = ClipData.newRawUri("", uris.first()).apply {
+                uris.drop(1).forEach { extraUri -> addItem(ClipData.Item(extraUri)) }
+            }
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             if (targetPackage != null) {
                 setPackage(targetPackage)
@@ -143,7 +147,16 @@ class ShareManager @Inject constructor(
     ): AppResult<Unit> {
         val primaryResult = shareMedia(uriString, mimeType, source.packageName)
         if (primaryResult is AppResult.Success) return primaryResult
-        // Fallback to standard Sharesheet if WhatsApp isn't installed
+
+        val alternateSource = if (source == WhatsAppSource.WHATSAPP) {
+            WhatsAppSource.WHATSAPP_BUSINESS
+        } else {
+            WhatsAppSource.WHATSAPP
+        }
+        val alternateResult = shareMedia(uriString, mimeType, alternateSource.packageName)
+        if (alternateResult is AppResult.Success) return alternateResult
+
+        // Fallback to standard Sharesheet only if neither WhatsApp nor WhatsApp Business is installed
         return shareMedia(uriString, mimeType, targetPackage = null)
     }
 
